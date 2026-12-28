@@ -109,6 +109,9 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #girl{grid-column:1/-1}
 #girl{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #stage{display:block;width:100%;height:auto}
+#girl{position:relative}#girl:not(.on) #aim{display:none}
+#go{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex!important;flex:none!important;min-height:64px!important;padding:6px 38px 12px!important;font-size:30px!important}#go:active{transform:translate(-50%,-46%)}
+#girl.on #go{display:none!important}
 #aim{stroke:#5dff9b}#aim .solid{fill:#5dff9b;stroke:#0b2233;stroke-width:3}#aim .no{display:none}
 #aim.bad{stroke:#ff5148}#aim.bad .solid{fill:#ff5148}#aim.bad .no{display:inline}
 #aim.star{stroke:#ffd24a}#aim.star .solid{fill:#ffd24a}
@@ -144,7 +147,7 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 <g id="aim" class="bad"><path d="M306 172H412" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round" fill="none"/><path class="solid" d="M412 158L436 172L412 186Z"/><circle cx="466" cy="172" r="17" fill="none" stroke="#0b2233" stroke-width="10"/><circle cx="466" cy="172" r="17" fill="none" stroke-width="5"/><path class="no" d="M459 165L473 179M473 165L459 179" stroke-width="5" stroke-linecap="round"/></g>
 <g transform="translate(4 24)" clip-path="url(#gclip)"><image id="lady" href="img/thrower.webp" width="1176" height="318"/></g>
 <image id="knife" href="img/knife.webp" x="-92" y="-19.35" width="92" height="38.7" visibility="hidden"/>
-</svg><span id="girlT" aria-live="polite">Tap when the ring is green or gold. Hold for a knife storm!</span></button>
+</svg><span id="go" class="act">Start</span><span id="girlT" aria-live="polite">Land the knives between them!</span></button>
 </div>
 <h2><span class="t ice" data-t="Your midnight"><b>Your midnight</b></span></h2>
 <div class="panel"><p class="intro">Find your country and tap it to put it in the furnace.</p>
@@ -451,7 +454,7 @@ const land=a=>{const [sx,sy]=spot(a),b=$('stage').getBoundingClientRect(),k=b.wi
 const toss=()=>{poseT=0;if(calm.matches){rot=rnd(0,360);board.setAttribute('transform',`translate(${CX} ${CY}) rotate(${rot})`);land(under());return}
  if(air.length<14){const c=spare();c.setAttribute('visibility','hidden');$('stage').append(c);air.push({c,a:under(),t:0,j:held?rnd(-10,10):0})}};
 const stage=now=>{if(!kOn)return;const dt=Math.min((now-kLast)/1000,.05);kLast=now;
- rot+=spin*dt;board.setAttribute('transform',`translate(${CX} ${CY}) rotate(${rot.toFixed(1)})`);
+ rot+=(playing?spin:18)*dt;board.setAttribute('transform',`translate(${CX} ${CY}) rotate(${rot.toFixed(1)})`);
  const now0=under();$('aim').setAttribute('class',nearTo(now0)>=0?'bad':isGold(now0)?'star':'');
  poseT+=dt;pose(poseT<.05?1:poseT<.24?2:poseT<.32?3:0);
  for(let i=air.length-1;i>=0;i--){const q=air[i];q.t+=dt;const u=(q.t-.02)/.15;if(u<0)continue;
@@ -460,13 +463,17 @@ const stage=now=>{if(!kOn)return;const dt=Math.min((now-kLast)/1000,.05);kLast=n
  for(let i=off.length-1;i>=0;i--){const q=off[i];q.t+=dt;q.vy+=900*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r-=900*dt;q.c.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.r.toFixed(0)} -46 0)`);if(q.y>420){q.c.remove();off.splice(i,1)}}
  requestAnimationFrame(stage)};
 board.setAttribute('transform',`translate(${CX} ${CY})`);
+let playing=false;
+const begin=()=>{playing=true;total=0;streak=0;spin=70;$('stuck').replaceChildren();$('girl').classList.add('on');$('girlT').textContent='Tap when the ring is green or gold. Hold for a knife storm!'};
+// Scrolling away ends the round, so the start button is back next time.
+const finish=()=>{if(!playing)return;playing=false;stop();$('girl').classList.remove('on');$('girlT').textContent=best?'Best streak: '+best+'. Play again?':'Land the knives between them!'};
 const gb=$('girl'),stop=()=>{clearTimeout(hold);clearInterval(hold);hold=0;setTimeout(()=>{held=false},300)};
-gb.addEventListener('pointerdown',()=>{if(calm.matches)return;stop();hold=setTimeout(()=>{held=true;toss();hold=setInterval(()=>{held=true;toss()},85)},350)});
+gb.addEventListener('pointerdown',()=>{if(calm.matches||!playing)return;stop();hold=setTimeout(()=>{held=true;toss();hold=setInterval(()=>{held=true;toss()},85)},350)});
 for(const e of ['pointerup','pointercancel','pointerleave','blur'])gb.addEventListener(e,stop);
 document.addEventListener('visibilitychange',stop);
 gb.addEventListener('contextmenu',e=>e.preventDefault());
-gb.onclick=()=>{if(!held)toss()};
-if(!calm.matches){const kio=new IntersectionObserver(e=>{const on=e[e.length-1].isIntersecting;if(on&&!kOn){kOn=true;kLast=performance.now();requestAnimationFrame(stage)}else if(!on)kOn=false});kio.observe($('stage'))}
+gb.onclick=e=>{if(!playing){if(e.detail===0||e.target.closest('#go'))begin();return}if(!held)toss()};
+if(!calm.matches){const kio=new IntersectionObserver(e=>{const on=e[e.length-1].isIntersecting;if(on&&!kOn){kOn=true;kLast=performance.now();requestAnimationFrame(stage)}else if(!on){kOn=false;finish()}});kio.observe($('stage'))}
 // New Year's wish: opens at midnight on the visitor's own clock, or at their first visit in the week after it. A button brings it back.
 // Per language: title, welcome, four paragraphs, thanks, toast, button. Picked from the visitor's browser languages, else English.
 const HNY={
