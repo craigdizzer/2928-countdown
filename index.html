@@ -115,6 +115,20 @@ h2{font:400 32px/1.08 'Lilita One',Outfit,sans-serif;margin:14px 0 4px}
 #stage .eek,#stage .eeked .ok{display:none}#stage .eeked .eek{display:inline}
 #sheep.baa{box-shadow:0 0 0 4px #ff4fa3,0 0 34px 8px #ff4fa3}
 </style>
+<style>
+#wish{position:fixed;z-index:12;left:50%;bottom:max(3vh,12px);transform:translateX(-50%);width:min(94vw,520px);max-height:66vh;overflow:auto;padding:22px 20px 20px;border-radius:20px;background:var(--snow);color:var(--ink);text-align:center;box-shadow:inset 0 8px 0 #fff,0 6px 0 #0c3040,0 0 60px #ff8a4c}
+#wish h2{margin:10px 0 2px;font-size:clamp(30px,8.6vw,44px);color:var(--fire)}
+#wish p{margin:0 0 10px}#wishEn{font-weight:700;font-size:19px}
+#crew{display:flex;justify-content:center;gap:10px}
+#crew i{width:78px;height:78px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--hot);background:#17506a no-repeat}
+@media(prefers-reduced-motion:no-preference){#wish{animation:rise .7s cubic-bezier(.2,1.3,.5,1)}}
+@keyframes rise{from{transform:translate(-50%,110%)}}
+</style>
+<div id="wish" role="dialog" aria-modal="true" aria-labelledby="wishH" hidden><div id="crew" aria-hidden="true"><i id="cw1"></i><i id="cw2"></i><i id="cw3"></i></div>
+<h2 id="wishH" dir="auto"></h2><p id="wishEn"></p>
+<p>You made it through the storm, and the furnace is still burning. May the new year bring you warmth, good friends, loud laughs and very little frostbite.</p>
+<p><b>Thank you for being part of State 2928.</b></p>
+<button class="act" id="wishX">Into the new year!</button></div>
 <div id="night"></div><canvas id="show" aria-hidden="true"></canvas>
 <main>
 <div id="pals">
@@ -280,6 +294,7 @@ function draw(){
  $('who').textContent=z===S?'State 2928 New Year, 00:00 UTC':z[0];
  $('sub').textContent='That is '+when.format(Date.UTC(y,0,1)-z[1]*H)+' your time';
  $('next').hidden=z===S;
+ midnight(now,y,z,s);
 }
 const put=async(b,t)=>{const l=b.dataset.l||=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=l,1800)};
 // Discord turns <t:UNIX:R> into a live relative time for every reader. 2,000 characters a message, so it uses time zones.
@@ -399,6 +414,30 @@ document.addEventListener('visibilitychange',stop);
 gb.addEventListener('contextmenu',e=>e.preventDefault());
 gb.onclick=()=>{if(!held)toss()};
 if(!calm.matches){const kio=new IntersectionObserver(e=>{const on=e[e.length-1].isIntersecting;if(on&&!kOn){kOn=true;kLast=performance.now();requestAnimationFrame(stage)}else if(!on)kOn=false});kio.observe($('stage'))}
+// New Year's wish: opens only if the page is open and on screen when the visitor's own clock reaches midnight. Never later.
+const HNY={nl:'Gelukkig Nieuwjaar',de:'Frohes neues Jahr',fr:'Bonne année',es:'Feliz Año Nuevo',pt:'Feliz Ano Novo',it:'Buon anno',da:'Godt nytår',sv:'Gott nytt år',nb:'Godt nytt år',no:'Godt nytt år',nn:'Godt nytt år',fi:'Hyvää uutta vuotta',pl:'Szczęśliwego Nowego Roku',cs:'Šťastný nový rok',sk:'Šťastný nový rok',tr:'Mutlu yıllar',ru:'С Новым годом',uk:'З Новим роком',ro:'La mulți ani',hu:'Boldog új évet',el:'Καλή χρονιά',id:'Selamat Tahun Baru',ms:'Selamat Tahun Baru',vi:'Chúc mừng năm mới',fil:'Manigong Bagong Taon',tl:'Manigong Bagong Taon',ja:'あけましておめでとうございます',ko:'새해 복 많이 받으세요',zh:'新年快乐',th:'สวัสดีปีใหม่',ar:'سنة جديدة سعيدة',hi:'नया साल मुबारक हो'};
+let lastNow=Infinity,party=0,before=null,backTo=null;
+const salute=n=>{if(calm.matches)return;$('night').classList.add('on');clearTimeout(nightT);nightT=setTimeout(()=>{if($('wish').hidden)$('night').classList.remove('on')},n*300+2200);
+ for(let i=0;i<n;i++)launch(innerWidth*rnd(.2,.8),innerHeight,innerWidth*rnd(.1,.9),innerHeight*rnd(.08,.32),Math.floor(rnd(0,20)),i*.3);wake()};
+const openWish=y=>{if(!$('wish').hidden)return;
+ const l=(navigator.language||'en').toLowerCase().split('-')[0],own=HNY[l];
+ $('wishH').textContent=own?own+'!':'Happy New Year!';$('wishH').lang=own?l:'en';
+ $('wishEn').textContent=own?'Happy New Year! Welcome to '+y+'.':'Welcome to '+y+'.';
+ const pic=(id,src,size,pos)=>{const e=$(id).style;e.backgroundImage=`url(${src})`;e.backgroundSize=size;e.backgroundPosition=pos};
+ pic('cw1',$('dragon').querySelector('img').src,'150px auto','42% 22%');
+ pic('cw2',$('lady').getAttribute('href'),'364px auto','-3px 0');
+ pic('cw3',$('sheep').querySelector('img').src,'230px auto','72% 1%');
+ backTo=document.activeElement;$('wish').hidden=false;$('wishX').focus({preventScroll:true});
+ salute(12);clearInterval(party);if(!calm.matches)party=setInterval(()=>{if(!document.hidden)salute(3)},4200)};
+const shut=()=>{clearInterval(party);$('wish').hidden=true;$('night').classList.remove('on');if(backTo&&backTo.focus)backTo.focus({preventScroll:true})};
+$('wishX').onclick=shut;
+addEventListener('keydown',e=>{if($('wish').hidden)return;if(e.key==='Escape')shut();if(e.key==='Tab'){e.preventDefault();$('wishX').focus()}});
+const midnight=(now,y,z,s)=>{const mine=new Date(y,0,1).getTime();
+ const live=!document.hidden&&lastNow<mine&&now>=mine&&now-mine<15000;lastNow=now;
+ if(live)openWish(y);
+ // The followed place, or the state itself, reaching zero gets its own salute.
+ else if(before&&!document.hidden&&before[0]===z&&before[1]>0&&s<=0&&$('wish').hidden){salute(8);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,z===S?'2928 made it!':'Happy New Year!',true)}
+ before=[z,s]};
 $('tabC').onclick=()=>show('C');$('tabZ').onclick=()=>show('Z');
 try{$('q').value=sessionStorage.getItem('q')||''}catch{}
 $('q').oninput=find;
