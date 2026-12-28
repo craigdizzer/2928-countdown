@@ -68,7 +68,7 @@ h1{margin:0;font:400 clamp(38px,11vw,58px)/1.02 'Lilita One',Outfit,sans-serif;c
 <div id="mid"><div id="big">&nbsp;</div><div id="unit">seconds</div></div></div>
 <p id="who">State 2928</p><p id="sub"></p>
 <div id="lit"><div id="huts" aria-hidden="true"></div><p id="litn"></p></div>
-<button class="act" id="disc">Copy for Discord</button><button class="act alt" id="copy">Copy seconds</button><button class="act alt" id="next" hidden>Back to State 2928</button>
+<button class="act" id="disc">Copy for Discord</button><button class="act alt" id="copy">Copy seconds</button><button class="act" id="wishB" hidden>Your New Year's wish</button><button class="act alt" id="next" hidden>Back to State 2928</button>
 </div></header>
 <style>
 main{max-width:760px;margin:auto;padding:14px 16px 48px}
@@ -125,9 +125,9 @@ h2{font:400 32px/1.08 'Lilita One',Outfit,sans-serif;margin:14px 0 4px}
 @keyframes rise{from{transform:translate(-50%,110%)}}
 </style>
 <div id="wish" role="dialog" aria-modal="true" aria-labelledby="wishH" hidden><div id="crew" aria-hidden="true"><i id="cw1"></i><i id="cw2"></i><i id="cw3"></i></div>
-<h2 id="wishH" dir="auto"></h2><p id="wishEn"></p>
-<p>You made it through the storm, and the furnace is still burning. May the new year bring you warmth, good friends, loud laughs and very little frostbite.</p>
-<p><b>Thank you for being part of State 2928.</b></p>
+<h2 id="wishH"></h2><p id="wishEn"></p>
+<p id="wishP"></p>
+<p><b id="wishT"></b></p>
 <button class="act" id="wishX">Into the new year!</button></div>
 <div id="night"></div><canvas id="show" aria-hidden="true"></canvas>
 <main>
@@ -248,8 +248,8 @@ const S=["State 2928 (server time, UTC)",0,""];
 const ALIAS={"Netherlands":"Holland Nederland","United Kingdom":"UK England Scotland Wales Northern Ireland Britain","United Arab Emirates":"UAE Dubai","United States":"USA America","Czechia":"Czech Republic","Turkey":"Turkiye","Côte d’Ivoire":"Ivory Coast","Myanmar":"Burma","East Timor":"Timor-Leste","Cape Verde":"Cabo Verde","Eswatini":"Swaziland","Vatican City":"Holy See","Caribbean Netherlands":"Bonaire Saba Statia"};
 const $=i=>document.getElementById(i),H=36e5,fmt=n=>n.toLocaleString('en-US');
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
-// Stay on a New Year until 24 hours after the last place reaches it, then roll over.
-const yearFor=now=>{const y=new Date(now).getUTCFullYear();return now<Date.UTC(y,0,1)+35*H?y:y+1};
+// Stay on a New Year for the first week of January, then roll over to the next one.
+const yearFor=now=>{const y=new Date(now).getUTCFullYear();return now<Date.UTC(y,0,8)?y:y+1};
 const left=(z,now,y)=>Math.ceil((Date.UTC(y,0,1)-z[1]*H-now)/1000);
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
 let pin=mem('pin'),view=mem('view')==='Z'?'Z':'C';
@@ -414,15 +414,50 @@ document.addEventListener('visibilitychange',stop);
 gb.addEventListener('contextmenu',e=>e.preventDefault());
 gb.onclick=()=>{if(!held)toss()};
 if(!calm.matches){const kio=new IntersectionObserver(e=>{const on=e[e.length-1].isIntersecting;if(on&&!kOn){kOn=true;kLast=performance.now();requestAnimationFrame(stage)}else if(!on)kOn=false});kio.observe($('stage'))}
-// New Year's wish: opens only if the page is open and on screen when the visitor's own clock reaches midnight. Never later.
-const HNY={nl:'Gelukkig Nieuwjaar',de:'Frohes neues Jahr',fr:'Bonne année',es:'Feliz Año Nuevo',pt:'Feliz Ano Novo',it:'Buon anno',da:'Godt nytår',sv:'Gott nytt år',nb:'Godt nytt år',no:'Godt nytt år',nn:'Godt nytt år',fi:'Hyvää uutta vuotta',pl:'Szczęśliwego Nowego Roku',cs:'Šťastný nový rok',sk:'Šťastný nový rok',tr:'Mutlu yıllar',ru:'С Новым годом',uk:'З Новим роком',ro:'La mulți ani',hu:'Boldog új évet',el:'Καλή χρονιά',id:'Selamat Tahun Baru',ms:'Selamat Tahun Baru',vi:'Chúc mừng năm mới',fil:'Manigong Bagong Taon',tl:'Manigong Bagong Taon',ja:'あけましておめでとうございます',ko:'새해 복 많이 받으세요',zh:'新年快乐',th:'สวัสดีปีใหม่',ar:'سنة جديدة سعيدة',hi:'नया साल मुबारक हो'};
-let lastNow=Infinity,party=0,before=null,backTo=null;
+// New Year's wish: opens at midnight on the visitor's own clock, or at their first visit in the week after it. A button brings it back.
+// Per language: title, welcome, wish, thanks, button. Picked from the visitor's browser languages, else English.
+const HNY={
+"en":["Happy New Year!", "Welcome to {y}.", "You made it through the storm, and the furnace is still burning. May the new year bring you warmth, good friends, lots of laughter and very little frostbite.", "Thank you for being part of State 2928.", "Into the new year!"],
+"nl":["Gelukkig Nieuwjaar!", "Welkom in {y}.", "Je hebt de storm doorstaan en de oven brandt nog steeds. Moge het nieuwe jaar je warmte, goede vrienden, veel gelach en heel weinig bevriezing brengen.", "Bedankt dat je bij State 2928 hoort.", "Het nieuwe jaar in!"],
+"de":["Frohes neues Jahr!", "Willkommen im Jahr {y}.", "Du hast den Sturm überstanden, und der Ofen brennt noch immer. Möge das neue Jahr dir Wärme, gute Freunde, viel Lachen und nur ganz wenige Erfrierungen bringen.", "Danke, dass du ein Teil von State 2928 bist.", "Auf ins neue Jahr!"],
+"fr":["Bonne année !", "Bienvenue en {y}.", "Tu as traversé la tempête et la fournaise brûle toujours. Que la nouvelle année t'apporte de la chaleur, de bons amis, beaucoup de rires et très peu d'engelures.", "Merci de faire partie de State 2928.", "En route pour la nouvelle année !"],
+"es":["¡Feliz Año Nuevo!", "Te damos la bienvenida a {y}.", "Has superado la tormenta y el horno sigue ardiendo. Que el nuevo año te traiga calor, buenos amigos, muchas risas y muy poca congelación.", "Gracias por formar parte de State 2928.", "¡A por el nuevo año!"],
+"pt":["Feliz Ano Novo!", "Boas-vindas a {y}.", "A tempestade passou e a fornalha continua acesa. Que o novo ano traga calor, bons amigos, muitas risadas e pouquíssimo congelamento.", "Agradecemos por fazer parte do State 2928.", "Rumo ao novo ano!"],
+"it":["Buon anno!", "Benvenuto {y}!", "Hai superato la tempesta e la fornace brucia ancora. Che il nuovo anno ti porti calore, buoni amici, tante risate e pochissimi geloni.", "Grazie di far parte di State 2928.", "Verso il nuovo anno!"],
+"da":["Godt nytår!", "Velkommen til {y}.", "Du kom gennem stormen, og ovnen brænder stadig. Må det nye år bringe dig varme, gode venner, masser af latter og meget få forfrysninger.", "Tak, fordi du er en del af State 2928.", "Ind i det nye år!"],
+"sv":["Gott nytt år!", "Välkommen till {y}.", "Du tog dig igenom stormen och ugnen brinner fortfarande. Må det nya året ge dig värme, goda vänner, många skratt och väldigt få köldskador.", "Tack för att du är en del av State 2928.", "In i det nya året!"],
+"nb":["Godt nytt år!", "Velkommen til {y}.", "Du kom deg gjennom stormen, og ovnen brenner fortsatt. Måtte det nye året gi deg varme, gode venner, mye latter og svært få frostskader.", "Takk for at du er en del av State 2928.", "Inn i det nye året!"],
+"fi":["Hyvää uutta vuotta!", "Tervetuloa vuoteen {y}.", "Selvisit myrskystä, ja uuni palaa yhä. Tuokoon uusi vuosi sinulle lämpöä, hyviä ystäviä, paljon naurua ja hyvin vähän paleltumia.", "Kiitos, että olet osa State 2928:aa.", "Kohti uutta vuotta!"],
+"pl":["Szczęśliwego Nowego Roku!", "Witamy w {y} roku.", "Burza już za tobą, a piec wciąż płonie. Niech nowy rok przyniesie ci ciepło, dobrych przyjaciół, dużo śmiechu i bardzo mało odmrożeń.", "Dziękujemy, że jesteś częścią State 2928.", "W nowy rok!"],
+"cs":["Šťastný nový rok!", "Vítej v roce {y}.", "Bouře je za tebou a pec stále hoří. Ať ti nový rok přinese teplo, dobré přátele, spoustu smíchu a jen velmi málo omrzlin.", "Děkujeme, že jsi součástí State 2928.", "Vzhůru do nového roku!"],
+"sk":["Šťastný nový rok!", "Vitaj v roku {y}.", "Búrka je za tebou a pec stále horí. Nech ti nový rok prinesie teplo, dobrých priateľov, veľa smiechu a len veľmi málo omrzlín.", "Ďakujeme, že si súčasťou State 2928.", "Hor sa do nového roka!"],
+"hu":["Boldog új évet!", "Üdvözlünk {y}-ben!", "Átvészelted a vihart, és a kemence még mindig ég. Hozzon neked az új év meleget, jó barátokat, sok nevetést és nagyon kevés fagyási sérülést.", "Köszönjük, hogy a State 2928 tagja vagy.", "Irány az új év!"],
+"ro":["La mulți ani!", "Bun venit în {y}.", "Ai trecut de furtună, iar cuptorul încă arde. Fie ca noul an să îți aducă căldură, prieteni buni, multe râsete și foarte puține degerături.", "Îți mulțumim că faci parte din State 2928.", "Spre noul an!"],
+"hr":["Sretna Nova godina!", "Dobro došli u {y}.", "Oluja je iza tebe, a peć još uvijek gori. Neka ti nova godina donese toplinu, dobre prijatelje, puno smijeha i vrlo malo ozeblina.", "Hvala ti što si dio State 2928.", "U novu godinu!"],
+"bg":["Честита Нова година!", "Добре дошли в {y} година.", "Бурята е зад теб, а пещта още гори. Нека новата година ти донесе топлина, добри приятели, много смях и съвсем малко измръзвания.", "Благодарим ти, че си част от State 2928.", "Към новата година!"],
+"el":["Καλή χρονιά!", "Καλώς ήρθες στο {y}.", "Η καταιγίδα πέρασε και το καμίνι καίει ακόμα. Ο νέος χρόνος να σου φέρει ζεστασιά, καλούς φίλους, πολλά γέλια και ελάχιστα κρυοπαγήματα.", "Σε ευχαριστούμε που είσαι μέρος του State 2928.", "Πάμε στη νέα χρονιά!"],
+"tr":["Mutlu yıllar!", "{y}'ye hoş geldin.", "Fırtınayı atlattın ve ocak hâlâ yanıyor. Yeni yıl sana sıcaklık, iyi dostlar, bol kahkaha ve çok az donma getirsin.", "State 2928'in bir parçası olduğun için teşekkürler.", "Yeni yıla!"],
+"ru":["С Новым годом!", "Добро пожаловать в {y} год.", "Буря позади, а печь всё ещё горит. Пусть новый год принесёт тебе тепло, хороших друзей, много смеха и совсем мало обморожений.", "Спасибо, что ты с нами в State 2928.", "В новый год!"],
+"uk":["З Новим роком!", "Ласкаво просимо у {y} рік.", "Буря позаду, а піч усе ще горить. Нехай новий рік принесе тобі тепло, добрих друзів, багато сміху і зовсім мало обморожень.", "Дякуємо, що ти з нами у State 2928.", "У новий рік!"],
+"id":["Selamat Tahun Baru!", "Selamat datang di tahun {y}.", "Kamu berhasil melewati badai, dan tungku masih menyala. Semoga tahun baru membawa kehangatan, teman-teman baik, banyak tawa, dan sangat sedikit radang dingin.", "Terima kasih sudah menjadi bagian dari State 2928.", "Menuju tahun baru!"],
+"ms":["Selamat Tahun Baru!", "Selamat datang ke tahun {y}.", "Anda berjaya mengharungi ribut, dan relau masih menyala. Semoga tahun baharu membawa kehangatan, kawan-kawan yang baik, banyak gelak ketawa dan sangat sedikit reput fros.", "Terima kasih kerana menjadi sebahagian daripada State 2928.", "Menuju tahun baharu!"],
+"vi":["Chúc mừng năm mới!", "Chào mừng bạn đến với năm {y}.", "Bạn đã vượt qua cơn bão, và lò sưởi vẫn đang cháy. Chúc năm mới mang đến cho bạn sự ấm áp, những người bạn tốt, thật nhiều tiếng cười và thật ít bỏng lạnh.", "Cảm ơn bạn đã là một phần của State 2928.", "Bước vào năm mới!"],
+"tl":["Manigong Bagong Taon!", "Maligayang pagdating sa {y}.", "Nalampasan mo ang bagyo, at nagliliyab pa rin ang pugon. Nawa'y magdala ang bagong taon ng init, mabubuting kaibigan, maraming tawanan at napakakaunting frostbite.", "Salamat sa pagiging bahagi ng State 2928.", "Tuloy sa bagong taon!"],
+"ja":["あけましておめでとうございます！", "{y}年へようこそ。", "嵐を乗り越え、炉はまだ燃え続けています。新しい年が、あたたかさと良い仲間、たくさんの笑い、そしてほんの少しの凍傷で済む一年になりますように。", "State 2928の仲間でいてくれてありがとう。", "新しい年へ！"],
+"ko":["새해 복 많이 받으세요!", "{y}년에 오신 것을 환영합니다.", "폭풍을 이겨냈고, 용광로는 아직 타오르고 있습니다. 새해에는 따뜻함과 좋은 친구, 많은 웃음이 함께하고 동상은 아주 적기를 바랍니다.", "State 2928과 함께해 주셔서 감사합니다.", "새해로 출발!"],
+"zh":["新年快乐！", "欢迎来到{y}年。", "你熬过了暴风雪，熔炉依然在燃烧。愿新的一年带给你温暖、好朋友、满满的欢笑，还有少之又少的冻伤。", "感谢你成为 State 2928 的一员。", "迈进新的一年！"],
+"zh-Hant":["新年快樂！", "歡迎來到{y}年。", "你熬過了暴風雪，熔爐依然在燃燒。願新的一年帶給你溫暖、好朋友、滿滿的歡笑，還有少之又少的凍傷。", "感謝你成為 State 2928 的一員。", "邁進新的一年！"],
+"th":["สวัสดีปีใหม่!", "ยินดีต้อนรับสู่ปี {y}", "คุณฝ่าพายุมาได้แล้ว และเตาหลอมยังคงลุกโชน ขอให้ปีใหม่นี้นำพาความอบอุ่น เพื่อนที่ดี เสียงหัวเราะมากมาย และหิมะกัดเพียงน้อยนิดมาให้คุณ", "ขอบคุณที่เป็นส่วนหนึ่งของ State 2928", "ก้าวสู่ปีใหม่!"],
+"ar":["سنة جديدة سعيدة!", "أهلاً بكم في عام {y}.", "لقد انتهت العاصفة وما زال الفرن مشتعلاً. نتمنى أن يحمل العام الجديد لكم الدفء والأصدقاء الطيبين والكثير من الضحك والقليل جداً من قضمات الصقيع.", "شكراً لأنكم جزء من State 2928.", "إلى العام الجديد!"],
+"hi":["नया साल मुबारक हो!", "{y} में आपका स्वागत है।", "आपने तूफ़ान पार कर लिया, और भट्ठी अब भी जल रही है। नया साल आपके लिए गर्माहट, अच्छे दोस्त, ढेर सारी हँसी और बहुत कम शीतदंश लाए।", "State 2928 का हिस्सा होने के लिए धन्यवाद।", "नए साल की ओर!"]
+};
+const pickLang=()=>{for(const full of navigator.languages?.length?navigator.languages:[navigator.language||'en']){const f=full.toLowerCase(),b=f.split('-')[0];if(b==='zh')return /hant|tw|hk|mo/.test(f)?'zh-Hant':'zh';const k={no:'nb',nn:'nb',fil:'tl',in:'id'}[b]||b;if(HNY[k])return k}return 'en'};
+let wished=mem('wish'),party=0,before=null,backTo=null;
 const salute=n=>{if(calm.matches)return;$('night').classList.add('on');clearTimeout(nightT);nightT=setTimeout(()=>{if($('wish').hidden)$('night').classList.remove('on')},n*300+2200);
  for(let i=0;i<n;i++)launch(innerWidth*rnd(.2,.8),innerHeight,innerWidth*rnd(.1,.9),innerHeight*rnd(.08,.32),Math.floor(rnd(0,20)),i*.3);wake()};
 const openWish=y=>{if(!$('wish').hidden)return;
- const l=(navigator.language||'en').toLowerCase().split('-')[0],own=HNY[l];
- $('wishH').textContent=own?own+'!':'Happy New Year!';$('wishH').lang=own?l:'en';
- $('wishEn').textContent=own?'Happy New Year! Welcome to '+y+'.':'Welcome to '+y+'.';
+ const l=pickLang(),w=HNY[l],d=$('wish');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';
+ ['wishH','wishEn','wishP','wishT','wishX'].forEach((id,n)=>{$(id).textContent=w[n].replace('{y}',y)});
  const pic=(id,src,size,pos)=>{const e=$(id).style;e.backgroundImage=`url(${src})`;e.backgroundSize=size;e.backgroundPosition=pos};
  pic('cw1',$('dragon').querySelector('img').src,'150px auto','42% 22%');
  pic('cw2',$('lady').getAttribute('href'),'364px auto','-3px 0');
@@ -431,10 +466,11 @@ const openWish=y=>{if(!$('wish').hidden)return;
  salute(12);clearInterval(party);if(!calm.matches)party=setInterval(()=>{if(!document.hidden)salute(3)},4200)};
 const shut=()=>{clearInterval(party);$('wish').hidden=true;$('night').classList.remove('on');if(backTo&&backTo.focus)backTo.focus({preventScroll:true})};
 $('wishX').onclick=shut;
+$('wishB').onclick=()=>openWish(yearFor(Date.now()));
 addEventListener('keydown',e=>{if($('wish').hidden)return;if(e.key==='Escape')shut();if(e.key==='Tab'){e.preventDefault();$('wishX').focus()}});
 const midnight=(now,y,z,s)=>{const mine=new Date(y,0,1).getTime();
- const live=!document.hidden&&lastNow<mine&&now>=mine&&now-mine<15000;lastNow=now;
- if(live)openWish(y);
+ const after=now>=mine;$('wishB').hidden=!after;$('wishB').textContent=HNY[pickLang()][0];
+ if(after&&!document.hidden&&wished!==String(y)){wished=String(y);mem('wish',wished);openWish(y)}
  // The followed place, or the state itself, reaching zero gets its own salute.
  else if(before&&!document.hidden&&before[0]===z&&before[1]>0&&s<=0&&$('wish').hidden){salute(8);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,z===S?'2928 made it!':'Happy New Year!',true)}
  before=[z,s]};
