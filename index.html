@@ -106,7 +106,14 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #skip{position:fixed;inset:0;z-index:13;width:100%;border:0;background:none;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;font:600 16px Outfit,system-ui,sans-serif;text-shadow:0 1px 5px #000;-webkit-tap-highlight-color:transparent}#skip:focus{outline:none}
 .pop{position:fixed;z-index:11;pointer-events:none;translate:-50% -50%;font:400 44px/1 'Lilita One',Outfit,sans-serif;color:#fff;white-space:nowrap;-webkit-text-stroke:8px #c4156e;paint-order:stroke fill}
 .pop.big{font-size:min(12vw,100px)}
-#girl,#race{grid-column:1/-1}
+#girl,#race{width:calc(100% - 6px);margin:12px 3px 8px}
+.game{margin:0 0 12px}
+.game summary{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;margin:0 3px;padding:8px 18px 8px 8px;border:3px solid var(--navy);border-radius:16px;background:linear-gradient(#3f74b8,#234a86);box-shadow:inset 0 0 0 2px #6fa3e0,0 5px 0 #0b214680;color:#fff;cursor:pointer;list-style:none}
+.game summary::-webkit-details-marker{display:none}
+.game summary i{width:62px;height:62px;border-radius:11px;border:3px solid #ffd24a;background:#17407f no-repeat}
+.game summary b{font:400 25px/1.1 'Lilita One',Outfit,sans-serif}
+.game summary::after{content:"";width:15px;height:15px;border:solid #ffd24a;border-width:0 5px 5px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+.game[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 #race{position:relative}
 #raceC{display:block;width:100%;aspect-ratio:4/5;max-height:82vh;touch-action:pan-y;background:#173a78}
 #race.run #raceC{touch-action:none;cursor:ew-resize}
@@ -114,7 +121,11 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #raceO img{width:min(66%,330px);height:auto;border-radius:16px;border:4px solid #ffd24a;box-shadow:0 8px 0 #0b214680}
 #raceO p{margin:0;font-weight:700;font-size:18px;line-height:1.3;max-width:24em}#raceO small{font-size:15px;font-weight:600;color:#cfe0ff;max-width:26em}
 #raceBtn{min-height:62px;padding:6px 34px 11px;font-size:28px}
-#race.run #raceO{display:none}#raceP{display:none}
+#race.run #raceO,#race.rest #raceO{display:none}
+#raceR{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;background:#0b2146a8}#race.rest #raceR{display:flex}
+#raceF{width:min(46%,210px);aspect-ratio:1;border-radius:50%;border:6px solid #ffd24a;background:url(img/friends.webp) 0 0/400% 400%;box-shadow:0 0 0 4px var(--navy),0 0 44px #ffb02e}
+#raceR h3{margin:10px 0 0;font:400 32px/1.1 'Lilita One',Outfit,sans-serif;color:#ffd75c}#raceR p{margin:0;font-weight:700;font-size:20px;line-height:1.3;max-width:18em}#raceR small{font-size:16px;font-weight:600;color:#cfe0ff}#raceN{margin-top:10px;min-height:60px;padding:6px 32px 11px;font-size:26px}
+#raceP{display:none}
 #race.run #raceP{display:grid;place-items:center;position:absolute;right:10px;top:78px;width:46px;height:46px;border:3px solid #0f2f66;border-radius:12px;background:#3b93ea;padding:0}#raceP::before{content:"";width:16px;height:18px;border:solid #fff;border-width:0 5px}
 #girl{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #stage{display:block;width:100%;height:auto}
@@ -149,6 +160,9 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 <div id="pals">
 <button class="pal" id="dragon"><i class="pic"><img src="img/dragon.jpg" width="661" height="591" alt="A purple dragon in a Christmas hat pressing a big red button on a phone"><canvas id="dragonC" width="520" height="465" aria-hidden="true"></canvas></i><span id="dragonT" aria-live="polite">Press the button!</span></button>
 <button class="pal" id="sheep"><i class="pic"><img src="img/sheep.jpg" width="641" height="588" alt="A muscular sheep with golden horns and sunglasses on a gym bench"><svg id="arms" viewBox="0 0 641 588" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="armL"><g id="dbL"></g><image href="img/sheep-left.webp" width="641" height="588"/></g><g id="armR"><g id="dbR"></g><image href="img/sheep-right.webp" width="641" height="588"/></g></svg></i><span id="sheepT" aria-live="polite">Baa mode: tap for a rep</span></button>
+</div>
+<h2><span class="t" data-t="Games"><b>Games</b></span></h2>
+<details class="game"><summary><i style="background-image:url(img/thrower.webp);background-size:320px auto;background-position:-6px 0"></i><b>Knife throwing</b></summary>
 <button class="pal" id="girl"><svg id="stage" viewBox="0 0 720 340" role="img" aria-label="A woman in an orange sweater throwing knives at a spinning wheel with cartoon Craig, Coma and a sheep strapped to it">
 <defs><clipPath id="gclip"><rect width="294" height="318"/></clipPath></defs>
 <image href="img/arena.webp" y="-52" width="720" height="480"/>
@@ -157,10 +171,13 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 <g transform="translate(4 24)" clip-path="url(#gclip)"><image id="lady" href="img/thrower.webp" width="1176" height="318"/></g>
 <image id="knife" href="img/knife.webp" x="-92" y="-19.35" width="92" height="38.7" visibility="hidden"/>
 </svg><span id="go" class="act">Start</span><span id="girlT" aria-live="polite">Land the knives between them!</span></button>
+</details>
+<details class="game"><summary><i style="background-image:url(img/bonita.webp);background-size:cover"></i><b>Fast and Bonita</b></summary>
 <div class="pal" id="race"><canvas id="raceC" role="img" aria-label="Racing game: Craig in his blue dress drives a kart over a snowy road, seen from behind"></canvas>
-<div id="raceO"><img src="img/bonita.webp" width="640" height="640" alt="Fast and Bonita: Craig in a blue princess dress racing a kart"><p id="raceTxt">Dodge, grab crowns, meet your friends!</p><button class="act" id="raceBtn">Start race</button><small>Slide your finger to steer, or use the arrow keys. At every checkpoint, one of the 16 gives you something.</small></div>
+<div id="raceO"><img src="img/bonita.webp" width="640" height="640" alt="Fast and Bonita: Craig in a blue princess dress racing a kart"><p id="raceTxt">Dodge, grab crowns, meet your friends!</p><button class="act" id="raceBtn">Start race</button><small>Slide your finger to steer, or use the arrow keys. At every checkpoint you take a break, and one of the 16 gives you something.</small></div>
+<div id="raceR"><div id="raceF" aria-hidden="true"></div><h3>Checkpoint!</h3><p id="raceG" aria-live="polite"></p><small id="raceS"></small><button class="act" id="raceN">Drive on</button></div>
 <button id="raceP" aria-label="Pause"></button></div>
-</div>
+</details>
 <h2><span class="t ice" data-t="Your midnight"><b>Your midnight</b></span></h2>
 <div class="panel"><p class="intro">Find your country and tap it to put it in the furnace.</p>
 <div class="tabs"><button id="tabC">All countries</button><button id="tabZ">Time zones</button></div>

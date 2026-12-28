@@ -7,24 +7,24 @@ const pic=s=>{const i=new Image();i.src=s;return i};
 const FACES=pic('img/friends.webp'),SKY=pic('img/background.webp'),CABIN=pic('img/cabin-lit.webp');
 let best=0;try{best=+localStorage.getItem('bonita')||0}catch{}
 
-// Everyone from the group picture, in reading order: name, what they give, effect.
+// What each of the 16 faces gives, in the order of img/friends.webp.
 const FRIENDS=[
- ['Coma','Smooth talk: time slows down','slow'],
- ['Englio','Bodyguard: shield','shield'],
- ['Captain P','Super P power: nothing can stop you','super'],
- ['The Carrot King','Carrot turbo','boost'],
- ['The cookie lady','Fresh cookies: extra heart','heart'],
- ['The cat lady','Nine lives: extra heart','heart'],
- ['Cyberhex','Metal scream: road cleared','clear'],
- ['Yulia','Flying knives: 5 obstacles gone','knives'],
- ['Wandlewolf','The plan works: double points','double'],
- ['The lady in red','Glamour: crowns come to you','magnet'],
- ['The bee','Sting in the back: turbo','boost'],
- ['The sheep','Wool airbag: shield','shield'],
- ['Craig','Pep talk from himself: unstoppable','super'],
- ['The dragon lady','Dragon breath: road cleared','clear'],
- ['The Spaghetti King','Sticky spaghetti: crowns come to you','magnet'],
- ['The little dragon','Champagne: double points','double']];
+ ['Time slows down','slow'],
+ ['A bodyguard: shield','shield'],
+ ['Superhero power: nothing can stop you','super'],
+ ['Carrot turbo','boost'],
+ ['Fresh cookies: extra heart','heart'],
+ ['Nine lives: extra heart','heart'],
+ ['Metal scream: road cleared','clear'],
+ ['Flying knives: 5 obstacles gone','knives'],
+ ['A good plan: double points','double'],
+ ['Pure glamour: crowns come to you','magnet'],
+ ['A sting in the back: turbo','boost'],
+ ['Wool airbag: shield','shield'],
+ ['A pep talk: nothing can stop you','super'],
+ ['Dragon breath: road cleared','clear'],
+ ['Sticky spaghetti: crowns come to you','magnet'],
+ ['Champagne: double points','double']];
 const LAST={slow:6,super:7,boost:4.5,double:10,magnet:10};
 const LABEL={slow:'Slow motion',super:'Unstoppable',boost:'Turbo',double:'Double points',magnet:'Crown magnet',shield:'Shield',knives:'Knives'};
 const COLOR={slow:'#8fd8ff',super:'#ff7ae0',boost:'#ff9a2e',double:'#ffd24a',magnet:'#c79bff',shield:'#7fe3ff',knives:'#e8eef5'};
@@ -37,12 +37,12 @@ let W=0,H=0,S=1,state='idle',raf=0,last=0,s;
 const size=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;W=Math.round(r.width*d);H=Math.round(r.height*d);S=W/390;cv.width=W;cv.height=H;if(state!=='run'&&s)render()};
 
 const deck=()=>{const d=FRIENDS.map((_,i)=>i);for(let i=15;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d};
-const fresh=()=>({z:0,x:0,aim:0,lean:0,v:0,hearts:3,score:0,crowns:0,hurt:0,spin:0,shake:0,fx:{},shield:0,knives:0,objs:[],row:9000,check:CHECK,deck:deck(),met:0,say:null,bits:[],fly:[],t:0,sky:0});
+const fresh=()=>({z:0,x:0,aim:0,lean:0,v:0,hearts:3,score:0,crowns:0,hurt:0,spin:0,shake:0,fx:{},shield:0,knives:0,objs:[],row:9000,check:CHECK,deck:deck(),met:0,rest:-1,bits:[],fly:[],t:0,sky:0});
 
 // One row of obstacles always leaves at least one lane open; crowns mark a safe lane.
 const fill=()=>{const far=s.z+DRAW*SEG;
  while(s.row<far+4000){
-  if(Math.abs(s.row-s.check)<3600){if(s.row>s.check){s.objs.push({z:s.check,k:'gate',who:s.deck[0]});s.deck.push(s.deck.shift());s.check+=CHECK}s.row+=1300;continue}
+  if(Math.abs(s.row-s.check)<3600){if(s.row>s.check){s.objs.push({z:s.check,k:'gate',who:s.deck[0]});s.deck.push(s.deck.shift());s.check+=CHECK}s.row+=1300;if(s.row>s.check-CHECK&&s.row-(s.check-CHECK)<9500&&s.check>CHECK)s.row=s.check-CHECK+9500;continue}
   const hard=Math.min(1,s.row/420000),n=Math.random()<.35+hard*.35?2:1,l=[0,1,2,3].sort(()=>Math.random()-.5);
   for(let i=0;i<n;i++)s.objs.push({z:s.row+rnd(-200,200),x:LANES[l[i]]+rnd(-.05,.05),k:['snowman','ice','barrel','ball'][Math.floor(Math.random()*4)],slide:hard>.25&&Math.random()<.22?rnd(.5,.9)*(Math.random()<.5?-1:1):0});
   if(Math.random()<.6)for(let i=0;i<5;i++)s.objs.push({z:s.row-700+i*330,x:LANES[l[3]],k:'crown'});
@@ -52,20 +52,23 @@ const fill=()=>{const far=s.z+DRAW*SEG;
 const spark=(x,y,n,c,v=260)=>{for(let i=0;i<n;i++){const a=rnd(0,6.3),w=rnd(.2,1)*v*S;s.bits.push({x,y,vx:Math.cos(a)*w,vy:Math.sin(a)*w-90*S,c:c[i%c.length],t:0,l:rnd(.4,.9)})}};
 const kart=()=>[W/2+s.x*(1-.55)*DEPTH/PZ*ROAD*W/2,H*.86];
 const smash=o=>{o.dead=1;const p=o.at||[W/2,H*.6];spark(p[0],p[1],14,['#fff','#bfe6ff','#ffd24a']);s.score+=25*(s.fx.double?2:1)};
-const gift=i=>{const [name,text,k]=FRIENDS[i];s.met++;s.say={i,name,text,t:0};s.score+=200*(s.fx.double?2:1);
+// A checkpoint is a break: the kart rolls to a stop, and the gift starts when you drive on.
+const gift=i=>{const [name,k]=FRIENDS[i];s.met++;s.rest=i;s.score+=200*(s.fx.double?2:1);
+ $('raceF').style.backgroundPosition=(i%4)*100/3+'% '+Math.floor(i/4)*100/3+'%';$('raceG').textContent=name;
+ const [x,y]=kart();spark(x,y-60*S,34,['#ffd24a','#ff7ae0','#8fd8ff','#fff'],380)};
+const unwrap=()=>{const k=FRIENDS[s.rest][1];s.rest=-1;
  if(k==='heart')s.hearts=Math.min(5,s.hearts+1);else if(k==='shield')s.shield=1;else if(k==='knives')s.knives=5;
  else if(k==='clear'){for(const o of s.objs)if(o.x!==undefined&&o.k!=='crown'&&o.z<s.z+DRAW*SEG)smash(o);s.shake=.5}
- else s.fx[k]=LAST[k];
- const [x,y]=kart();spark(x,y-60*S,34,['#ffd24a','#ff7ae0','#8fd8ff','#fff'],380)};
+ else s.fx[k]=LAST[k]+1.5};
 const crash=o=>{if(s.fx.super||s.fx.boost){smash(o);return}
  o.dead=1;const [x,y]=kart();spark(x,y-40*S,26,['#fff','#cfe8ff','#ff8a5c'],340);s.shake=.45;
  if(s.shield){s.shield=0;s.hurt=1.2;return}
  s.hearts--;s.hurt=1.9;s.spin=.75;s.v*=.45;if(s.hearts<=0)over()};
 
 const step=dt=>{
- s.t+=dt;for(const k in s.fx)if((s.fx[k]-=dt)<=0)delete s.fx[k];
- const top=Math.min(6200+s.z/75,11800),want=top*(s.fx.boost?1.45:1)*(s.fx.slow?.58:1);
- s.v+=(want-s.v)*Math.min(1,dt*(s.v<want?.9:2.5));
+ s.t+=dt;const stop=s.rest>=0;if(!stop)for(const k in s.fx)if((s.fx[k]-=dt)<=0)delete s.fx[k];
+ const top=Math.min(6200+s.z/75,11800),want=stop?0:top*(s.fx.boost?1.45:1)*(s.fx.slow?.58:1);
+ s.v+=(want-s.v)*Math.min(1,dt*(s.v<want?1.1:2.5));if(stop&&s.v<250)rest();
  const old=s.z;s.z+=s.v*dt;s.score+=s.v*dt/200*(s.fx.double?2:1)*.5;
  const n=(s.z+PZ)/SEG,c=curve(n);s.sky+=c*s.v*dt/9e5;
  if(keys)s.aim=clamp(s.aim+keys*dt*2.6,-1,1);
@@ -85,8 +88,7 @@ const step=dt=>{
   if(state!=='run')return}
  s.objs=s.objs.filter(o=>!o.dead&&o.z>s.z-200);
  for(const f of s.fly){f.t+=dt/.28;if(f.t>=1&&!f.o.dead)smash(f.o)}s.fly=s.fly.filter(f=>f.t<1);
- for(const p of s.bits){p.t+=dt;p.vy+=520*S*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}s.bits=s.bits.filter(p=>p.t<p.l);
- if(s.say&&(s.say.t+=dt)>3)s.say=null};
+ for(const p of s.bits){p.t+=dt;p.vy+=520*S*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}s.bits=s.bits.filter(p=>p.t<p.l)};
 
 // ---- drawing ----
 const poly=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
@@ -181,14 +183,13 @@ const hud=()=>{for(let i=0;i<Math.max(3,s.hearts);i++){heart(22*S+i*25*S,24*S,11
  text(Math.floor(s.score).toLocaleString('en-US'),W-14*S,25*S,25*S,'#ffd75c','right');text(Math.round(s.v*.0175)+' km/h',W-14*S,51*S,15*S,'#fff','right');
  text(Math.max(0,Math.ceil((nextGate()-s.z-PZ)/200))+' m to checkpoint',14*S,51*S,14*S,'#cfe6ff','left');
  let y=74*S;const chips=Object.keys(s.fx).map(k=>[k,s.fx[k]/LAST[k]]);if(s.shield)chips.push(['shield',1]);if(s.knives)chips.push(['knives',s.knives/5]);
- for(const [k,f] of chips){g.fillStyle='#0b2146c0';g.beginPath();g.roundRect(12*S,y,118*S,22*S,8*S);g.fill();g.fillStyle=COLOR[k];g.beginPath();g.roundRect(14*S,y+17*S,114*S*clamp(f,0,1),3.5*S,2*S);g.fill();g.font=`600 ${13*S}px Outfit,sans-serif`;g.textAlign='left';g.fillStyle='#fff';g.fillText(LABEL[k],19*S,y+9.5*S);y+=26*S}
- if(s.say){const t=s.say.t,e=Math.min(1,t*5)*Math.min(1,(3-t)*5),Y=182*S-(1-e)*70*S;g.globalAlpha=e;g.fillStyle='#0b2146e8';g.strokeStyle='#ffd24a';g.lineWidth=3*S;g.beginPath();g.roundRect(28*S,Y-38*S,W-56*S,76*S,18*S);g.fill();g.stroke();face(s.say.i,68*S,Y,33*S);
-  text(s.say.name,110*S,Y-14*S,20*S,'#ffd75c','left');g.fillStyle='#fff';g.textAlign='left';let z=14.5*S;do{g.font=`600 ${z}px Outfit,sans-serif`;z-=.5*S}while(g.measureText(s.say.text).width>W-152*S&&z>9*S);g.fillText(s.say.text,110*S,Y+14*S);g.globalAlpha=1}};
+ for(const [k,f] of chips){g.fillStyle='#0b2146c0';g.beginPath();g.roundRect(12*S,y,118*S,22*S,8*S);g.fill();g.fillStyle=COLOR[k];g.beginPath();g.roundRect(14*S,y+17*S,114*S*clamp(f,0,1),3.5*S,2*S);g.fill();g.font=`600 ${13*S}px Outfit,sans-serif`;g.textAlign='left';g.fillStyle='#fff';g.fillText(LABEL[k],19*S,y+9.5*S);y+=26*S}};
 const nextGate=()=>{const o=s.objs.find(o=>o.k==='gate'&&o.z>s.z+PZ);return o?o.z:s.check};
 
 // ---- states ----
 const loop=now=>{if(state!=='run')return;const dt=Math.min((now-last)/1000,.05);last=now;const w=$('wish');if(w&&!w.hidden){pause();return}step(dt);if(state==='run'){render();raf=requestAnimationFrame(loop)}else render()};
 const go=()=>{state='run';box.className='pal run';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)};
+const rest=()=>{state='rest';keys=0;s.v=0;box.className='pal rest';$('raceS').textContent=Math.floor(s.score).toLocaleString('en-US')+' points, '+s.hearts+(s.hearts===1?' heart':' hearts')+' left';$('raceN').focus({preventScroll:true})};
 const start=()=>{paintCraig();s=fresh();fill();size();box.scrollIntoView({block:'center',behavior:'instant'});go()};
 const pause=()=>{if(state!=='run')return;state='pause';keys=0;box.className='pal';$('raceBtn').textContent='Continue';$('raceTxt').textContent='Paused at '+Math.floor(s.score).toLocaleString('en-US')+' points'};
 const over=()=>{state='over';keys=0;const p=Math.floor(s.score),rec=p>best;if(rec){best=p;try{localStorage.setItem('bonita',best)}catch{}}
@@ -196,6 +197,7 @@ const over=()=>{state='over';keys=0;const p=Math.floor(s.score),rec=p>best;if(re
 let keys=0;
 $('raceBtn').onclick=()=>{state==='pause'?go():start()};
 $('raceP').onclick=pause;
+$('raceN').onclick=()=>{if(state==='rest'){unwrap();go()}};
 const steer=e=>{if(state!=='run')return;const r=cv.getBoundingClientRect();s.aim=clamp(((e.clientX-r.left)/r.width*2-1)*1.35,-1,1)};
 cv.addEventListener('pointerdown',e=>{steer(e);try{cv.setPointerCapture(e.pointerId)}catch{}});cv.addEventListener('pointermove',steer);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
