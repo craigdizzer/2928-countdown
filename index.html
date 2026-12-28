@@ -112,16 +112,19 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #wish{position:fixed;z-index:12;left:50%;bottom:max(3vh,12px);transform:translateX(-50%);width:min(94vw,520px);max-height:88vh;overflow:auto;padding:22px 20px 18px;border:4px solid #d9941f;border-radius:20px;background:linear-gradient(#f6faff,#c9dcf8);color:var(--ink);text-align:center;box-shadow:0 0 0 3px var(--navy),0 0 70px #ff9a2e}
 #wish h2{margin:0 0 2px;font:400 clamp(30px,8.6vw,44px)/1.1 'Lilita One',Outfit,sans-serif;color:var(--fire)}
 #wish p{margin:0 0 11px}#wishT{font-weight:700;font-size:18px;color:var(--fire)}#wishC{font-weight:600}
-#wishF{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:14px 20px 14px;background:linear-gradient(#c9dcf800,#c9dcf8 34%)}#wishEn{font-weight:700;font-size:19px}
+#wish:focus{outline:none}#wishX{margin-top:12px}
+#wishF{position:sticky;bottom:-18px;height:58px;margin:-40px -20px -18px;background:linear-gradient(#c9dcf800,#c9dcf8);pointer-events:none;transition:opacity .25s}
+#wishF::after{content:"";position:absolute;left:50%;bottom:16px;width:15px;height:15px;border:solid var(--fire);border-width:0 4px 4px 0;transform:translateX(-50%) rotate(45deg)}
+#wishF.end{opacity:0}#wishEn{font-weight:700;font-size:19px}
 #crew{display:block;width:calc(100% + 40px);height:auto;margin:-22px -20px 12px;border-bottom:4px solid #d9941f}
 @media(prefers-reduced-motion:no-preference){#wish{animation:rise .7s cubic-bezier(.2,1.3,.5,1)}}
 @keyframes rise{from{transform:translate(-50%,110%)}}
 </style>
-<div id="wish" role="dialog" aria-modal="true" aria-labelledby="wishH" hidden><img id="crew" width="1200" height="800" alt="Everyone from State 2928 raising a glass of champagne in front of the furnace">
+<div id="wish" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wishH" hidden><img id="crew" width="1200" height="800" alt="Everyone from State 2928 raising a glass of champagne in front of the furnace">
 <h2 id="wishH"></h2><p id="wishEn"></p>
 <p id="wishP1"></p><p id="wishP2"></p><p id="wishP3"></p><p id="wishP4"></p>
 <p id="wishT"></p><p id="wishC"></p>
-<div id="wishF"><button class="act" id="wishX">Into the new year!</button></div></div>
+<button class="act" id="wishX">Into the new year!</button><div id="wishF" aria-hidden="true"></div></div>
 <div id="night"></div><canvas id="show" aria-hidden="true"></canvas>
 <main>
 <div id="pals">
@@ -448,13 +451,16 @@ const pickLang=()=>{for(const full of navigator.languages?.length?navigator.lang
 let wished=mem('wish'),party=0,before=null,backTo=null;
 const salute=n=>{if(calm.matches)return;$('night').classList.add('on');clearTimeout(nightT);nightT=setTimeout(()=>{if($('wish').hidden)$('night').classList.remove('on')},n*300+2200);
  for(let i=0;i<n;i++)launch(innerWidth*rnd(.2,.8),innerHeight,innerWidth*rnd(.1,.9),innerHeight*rnd(.08,.32),Math.floor(rnd(0,20)),i*.3);wake()};
+// The arrow at the bottom shows while there is more to read.
+const more=()=>{const w=$('wish');$('wishF').className=w.scrollHeight-w.clientHeight-w.scrollTop<30?'end':''};
+$('wish').addEventListener('scroll',more,{passive:true});
 const openWish=y=>{if(!$('wish').hidden)return;
  const l=pickLang(),w=HNY[l],d=$('wish');d.lang=l;d.dir=l==='ar'?'rtl':'ltr';
  ['wishH','wishEn','wishP1','wishP2','wishP3','wishP4','wishT','wishC','wishX'].forEach((id,n)=>{$(id).textContent=w[n].replaceAll('{y}',y)});d.scrollTop=0;
- backTo=document.activeElement;$('wish').hidden=false;$('wishX').focus({preventScroll:true});$('wish').scrollTop=0;
+ backTo=document.activeElement;$('wish').hidden=false;$('wish').focus({preventScroll:true});$('wish').scrollTop=0;more();
  salute(12);clearInterval(party);if(!calm.matches)party=setInterval(()=>{if(!document.hidden)salute(3)},4200)};
 const shut=()=>{clearInterval(party);$('wish').hidden=true;$('night').classList.remove('on');if(backTo&&backTo.focus)backTo.focus({preventScroll:true})};
-$('wishX').onclick=shut;
+$('wishX').onclick=()=>{shut();scrollTo({top:0});salute(10);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,'HAPPY '+yearFor(Date.now())+'!',true)};
 // Fetch the group picture after the page has loaded, so it is ready before midnight.
 addEventListener('load',()=>{$('crew').src='img/group.webp'});
 $('wishB').onclick=()=>openWish(yearFor(Date.now()));
