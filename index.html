@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>State 2928 New Year countdown</title>
+<meta name="description" content="Live in seconds for every country, plus our four event days.">
+<meta property="og:type" content="website"><meta property="og:title" content="State 2928 New Year countdown"><meta property="og:description" content="Live in seconds for every country, plus our four event days."><meta property="og:url" content="https://craigdizzer.github.io/2928-countdown/"><meta property="og:image" content="https://craigdizzer.github.io/2928-countdown/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ff8a4c">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--snow:#eaf5fa;--ice:#cfe7f1;--ink:#0c3040;--soft:#41687a;--hot:#ff8a4c;--fire:#b93a0b;--line:#b3d5e3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--fire);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;overflow:hidden;text-align:center;background:linear-gradient(#1d4a61,#4f8ba5 38%,#a9d0df 62%,var(--snow) 74%)}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:100%}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.in{position:relative;padding:22px 16px 26px}
+h1{margin:0;font:400 clamp(38px,11vw,58px)/1.02 'Lilita One',Outfit,sans-serif;color:#fff;text-shadow:0 3px 0 #17394b}
+#lead{margin:4px 0 0;color:#fff;font-weight:600}
+#sky{position:relative;width:min(100%,440px);margin:0 auto;aspect-ratio:400/450}
+#sky svg{width:100%;height:100%;display:block;overflow:visible}
+#burst path{fill:#bfe3f0;transition:fill .4s}
+#burst .on path{fill:var(--hot)}
+#flame{transform-origin:200px 345px;animation:f 1.6s ease-in-out infinite alternate}
+@keyframes f{to{transform:scale(1.04,1.12)}}
+#mid{position:absolute;left:22%;right:22%;top:39.5%;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+#big{font-size:clamp(32px,9.8vw,48px);font-weight:700;line-height:1}
+#who{font-size:21px;font-weight:600;line-height:1.25;margin:2px auto 0;max-width:24em}
+#sub{margin:4px 0 12px}
+#lit{margin:0 auto 14px;max-width:460px}
+#huts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 3px}
+#huts svg{width:26px;height:24px}
+#huts .w{fill:#17394b}#huts .on .w{fill:#ffb35c}
+#lit p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.act{min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--hot);color:#2d1004;font-weight:700;margin:4px 2px;box-shadow:inset 0 5px 0 #fff,0 3px 0 #a94313}
+.alt{background:#17506a;color:#fff;box-shadow:inset 0 5px 0 #fff,0 3px 0 #0c3040}
+</style>
+<header>
+<svg id="hills" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 430L90 270L150 340L250 190L340 350L430 260L520 360L620 170L700 320L800 230V900H0Z" fill="#6fa6bd"/>
+<path d="M250 190L340 350L290 330L262 372L236 300L190 290ZM620 170L700 320L655 300L626 350L600 270L570 262ZM90 270L150 340L108 330L84 366L50 341Z" fill="#dff0f6"/>
+<path d="M0 520L120 400L230 500L360 420L480 510L600 390L720 500L800 440V900H0Z" fill="#a4cddd"/>
+<path d="M0 590Q200 540 400 580T800 560V900H0Z" fill="#eaf5fa"/></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="in">
+<h1>State 2928 <span id="year"></span></h1><p id="lead">Keep the furnace burning until midnight</p>
+<div id="sky"><svg viewBox="0 0 400 450" aria-hidden="true">
+<ellipse cx="200" cy="432" rx="190" ry="16" fill="#8fbdce"/>
+<path d="M186 40q-26-14-8-30M214 38q26-16 8-34" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".7"/>
+<path d="M22 432V318H78V432ZM322 432V318H378V432Z" fill="#2c4d5b"/><path d="M322 318H378V432H350V318Z" fill="#1c3743"/>
+<path d="M14 322Q18 296 50 298T86 322Q50 334 14 322ZM314 322Q318 296 350 298T386 322Q350 334 314 322Z" fill="#fff"/>
+<rect x="40" y="352" width="20" height="26" rx="3" fill="#ffb35c"/><rect x="340" y="352" width="20" height="26" rx="3" fill="#ffb35c"/>
+<rect x="164" y="48" width="72" height="50" fill="#3c6271"/><rect x="204" y="48" width="32" height="50" fill="#274754"/>
+<path d="M154 54Q158 36 200 38T246 54Q200 64 154 54Z" fill="#fff"/>
+<path d="M50 434L72 118H328L350 434Z" fill="#3c6271"/><path d="M212 118H328L350 434H212Z" fill="#2f5261"/>
+<path d="M58 128Q66 84 200 82T342 128Q332 146 316 132Q306 158 290 134Q262 146 246 133Q234 152 220 134Q170 146 150 133Q138 164 124 134Q104 150 92 134Q70 148 58 128Z" fill="#fff"/>
+<g fill="#8fb4c2"><circle cx="86" cy="164" r="5"/><circle cx="314" cy="164" r="5"/><circle cx="70" cy="412" r="5"/><circle cx="330" cy="412" r="5"/></g>
+<circle cx="200" cy="270" r="140" fill="#1a333e"/>
+<g id="burst"></g>
+<circle cx="200" cy="270" r="112" fill="#6b1f08"/><circle cx="200" cy="270" r="112" fill="none" stroke="#ff8a4c" stroke-width="5"/>
+<clipPath id="door"><circle cx="200" cy="270" r="109"/></clipPath>
+<g clip-path="url(#door)"><g id="flame"><path d="M80 392V338Q104 296 122 330Q136 290 158 326Q180 282 202 324Q226 284 244 326Q266 292 280 330Q300 298 322 340V392Z" fill="#e4571b"/><path d="M100 392V358Q126 326 146 352Q172 318 200 350Q230 320 254 352Q276 328 300 360V392Z" fill="#ffb35c"/></g></g>
+<path d="M20 436Q90 408 150 428T270 426T384 436Q200 456 20 436Z" fill="#fff"/></svg>
+<div id="mid"><div id="big">&nbsp;</div><div id="unit">seconds</div></div></div>
+<p id="who">State 2928</p><p id="sub"></p>
+<div id="lit"><div id="huts" aria-hidden="true"></div><p id="litn"></p></div>
+<button class="act" id="disc">Copy for Discord</button><button class="act alt" id="copy">Copy seconds</button><button class="act alt" id="next" hidden>Back to State 2928</button>
+</div></header>
+<style>
+main{max-width:760px;margin:auto;padding:14px 16px 48px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--ice);margin-bottom:10px}
+.tabs button{min-height:46px;border:0;border-radius:12px;background:none;font-weight:600}
+.tabs [aria-pressed=true]{background:#17506a;color:#fff}
+#q{width:100%;min-height:48px;margin:0 0 12px;padding:0 16px;border:2px solid #6fa6bd;border-radius:14px;background:#fff;color:var(--ink);font:inherit}
+#q::placeholder{color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:start;width:100%;min-height:60px;margin-bottom:8px;padding:13px 14px 10px;border:0;border-radius:12px;background:var(--ice);box-shadow:inset 0 5px 0 #fff,0 2px 0 var(--line);text-align:left}
+.row b{font-weight:600;line-height:1.3}
+.row small,.row span{grid-column:1;color:var(--soft);font-size:14px;line-height:1.4}
+.row strong{grid-column:2;grid-row:1/4;font-size:22px;line-height:1.3}
+.row[aria-pressed=true]{background:#17506a;color:#fff}
+.row[aria-pressed=true] :is(small,span){color:#cfe7f1}
+.row.done{background:#ffd3ae;color:#4a1a06;box-shadow:inset 0 5px 0 #fff,0 2px 0 #e9a877}
+.row.done :is(small,span){color:#7a3a18}
+.row.done strong{font-size:16px}
+</style>
+<style>
+h2{font:400 32px/1.08 'Lilita One',Outfit,sans-serif;margin:14px 0 4px}
+.intro{margin:0 0 14px}
+#days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:12px}
+.day{display:flex;flex-direction:column;align-items:flex-start;padding:20px 16px 16px;border-radius:14px;background:var(--ice);box-shadow:inset 0 7px 0 #fff,0 3px 0 var(--line)}
+.top{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.top b{font-size:20px}.top span{text-align:right;color:var(--fire)}
+h3{font:400 25px/1.1 'Lilita One',Outfit,sans-serif;margin:8px 0 0}
+.day h4{margin:2px 0 6px;font-size:16px}
+.day p{margin:0 0 8px}.day ul{margin:0 0 8px;padding-left:20px}
+.day .note{margin:auto 0 0;font-weight:600}
+.day.now{background:#ffd3ae;color:#4a1a06;box-shadow:inset 0 7px 0 #fff,0 3px 0 #e9a877}
+.day.over{opacity:.75}
+</style>
+<main>
+<h2>The New Year's Countdown</h2>
+<p class="intro">Four days of creativity, fun and a little madness. Let's end the year together and make 2027 unforgettable!</p>
+<div id="days">
+<section class="day"><div class="top"><b>29.12.</b><span></span></div><h3>Make Your Mark</h3><h4>The Official 2928 Emoji &amp; Sticker Factory</h4><p>Create your own emojis and stickers for our Discord server, from players and insider jokes to typical WoS moments!</p><p><b>Winner categories</b></p><ul><li>Funniest Sticker</li><li>Best 2928 Insider</li><li>Most Creative Emoji</li><li>Most Useful WoS Reaction</li></ul><p class="note">The best creations will become a permanent part of our Discord server!</p></section>
+<section class="day"><div class="top"><b>30.12.</b><span></span></div><h3>New Year's New Goals</h3><h4>2928 New Year's Resolutions</h4><p>Create your own funny New Year's bucket list as a picture, meme or creative collage.</p><p><b>Some inspiration</b></p><ul><li>Beat Denner at Smash Karts.</li><li>Make every boy feel Bonita.</li><li>Teach Pod how to use his glasses.</li><li>Make more unforgettable memories together.</li></ul></section>
+<section class="day"><div class="top"><b>31.12.</b><span></span></div><h3>The 2928 Fortune Cookies</h3><h4>A Little Taste of Fortune</h4><p>Create fortune cookie messages with funny predictions, wishes or questionable wisdom for 2027.</p><p class="note">The messages will be randomly distributed, giving everyone a little surprise!</p></section>
+<section class="day"><div class="top"><b>01.01.</b><span></span></div><h3>The First Picture of 2027</h3><h4>New Year, New Adventures</h4><p>Create a picture of what your first day of 2027 looks like: peaceful, productive, absolute chaos or an epic hangover?</p><p class="note">Let your imagination run wild!</p></section>
+</div>
+<button class="act" id="evd">Copy events for Discord</button>
+<h2 style="margin-top:34px">When does your country reach midnight?</h2><p class="intro">Tap a place to put it in the furnace.</p>
+<div class="tabs"><button id="tabC">All countries</button><button id="tabZ">Time zones</button></div>
+<input id="q" type="search" placeholder="Search your country" aria-label="Search your country" autocomplete="off">
+<p id="none" hidden>Nothing found. Try another spelling.</p>
+<div id="listC"></div><div id="listZ"></div>
+</main>
+<script>
+{
+// Label, UTC offset on 1 January 2027 (IANA tz database 2026f), other places on that time.
+const Z=[
+["Kiribati", 14, "Kiritimati, Line Islands"],
+["Chatham Islands", 13.75, "New Zealand's eastern islands"],
+["New Zealand", 13, "Auckland, Wellington, Samoa, Tonga, Tokelau, Phoenix Islands"],
+["Fiji", 12, "Tuvalu, Marshall Islands, Nauru, Tarawa (Kiribati), Wallis and Futuna, Norfolk Island, Wake Island, Kamchatka (Russia)"],
+["Australia (Sydney)", 11, "Melbourne, Canberra, Hobart, Tasmania, Solomon Islands, Vanuatu, New Caledonia, Pohnpei and Kosrae (Micronesia), Bougainville, Magadan and Sakhalin (Russia)"],
+["Australia (Adelaide)", 10.5, "South Australia, Broken Hill"],
+["Australia (Brisbane)", 10, "Queensland, Papua New Guinea, Guam, Northern Mariana Islands, Chuuk (Micronesia), Vladivostok (Russia)"],
+["Australia (Darwin)", 9.5, "Northern Territory"],
+["Japan / South Korea", 9, "Tokyo, Seoul, North Korea, Palau, East Timor (Timor-Leste), Papua (Indonesia), Yakutsk (Russia)"],
+["Australia (Eucla)", 8.75, "Border Village"],
+["China / Philippines / Singapore", 8, "Beijing, Manila, Hong Kong, Macau, Taiwan, Malaysia, Brunei, Bali and Sulawesi (Indonesia), Ulaanbaatar (Mongolia), Perth (Australia), Irkutsk (Russia)"],
+["Thailand / Vietnam", 7, "Bangkok, Hanoi, Cambodia, Laos, Jakarta (Indonesia), Christmas Island, Khovd (Mongolia), Novosibirsk and Krasnoyarsk (Russia)"],
+["Myanmar", 6.5, "Burma, Cocos (Keeling) Islands"],
+["Bangladesh", 6, "Dhaka, Bhutan, Kyrgyzstan, British Indian Ocean Territory, Omsk (Russia), Xinjiang local time (China)"],
+["Nepal", 5.75, "Kathmandu"],
+["India", 5.5, "New Delhi, Mumbai, Sri Lanka"],
+["Pakistan / Kazakhstan", 5, "Karachi, Almaty, Uzbekistan, Turkmenistan, Tajikistan, Maldives, Yekaterinburg (Russia), French Southern Territories"],
+["Afghanistan", 4.5, "Kabul"],
+["UAE", 4, "Dubai, Abu Dhabi, United Arab Emirates, Oman, Georgia, Armenia, Azerbaijan, Mauritius, Seychelles, Réunion, Samara (Russia)"],
+["Iran", 3.5, "Tehran"],
+["Turkey / Saudi Arabia / Moscow", 3, "Istanbul, Riyadh, Russia, Belarus, Iraq, Syria, Jordan, Kuwait, Qatar, Bahrain, Yemen, Crimea, Kenya, Ethiopia, Eritrea, Djibouti, Somalia, Uganda, Tanzania, Madagascar, Comoros, Mayotte"],
+["Finland / Greece / South Africa", 2, "Helsinki, Athens, Johannesburg, Cape Town, Åland, Estonia, Latvia, Lithuania, Ukraine, Moldova, Romania, Bulgaria, Cyprus, Israel, Palestine, Lebanon, Egypt, Libya, Sudan, South Sudan, Rwanda, Burundi, Eastern DR Congo, Zambia, Zimbabwe, Malawi, Mozambique, Botswana, Namibia, Lesotho, Eswatini, Kaliningrad (Russia)"],
+["Germany / Spain / Norway / Sweden / Denmark / France / Netherlands", 1, "Amsterdam, Holland, Berlin, Madrid, Paris, Belgium, Luxembourg, Italy, Vatican City, San Marino, Malta, Switzerland, Liechtenstein, Austria, Poland, Czechia (Czech Republic), Slovakia, Hungary, Slovenia, Croatia, Bosnia and Herzegovina, Serbia, Kosovo, Montenegro, North Macedonia, Albania, Monaco, Andorra, Gibraltar, Svalbard, Tunisia, Algeria, Nigeria, Niger, Chad, Cameroon, Central African Republic, Benin, Gabon, Equatorial Guinea, Congo, Western DR Congo, Angola"],
+["UK / Ireland / Portugal", 0, "London, England, Scotland, Wales, Northern Ireland, Dublin, Lisbon, Madeira, Canary Islands (Spain), Faroe Islands, Iceland, Guernsey, Jersey, Isle of Man, Morocco, Western Sahara, Mauritania, Senegal, Gambia, Guinea, Guinea-Bissau, Sierra Leone, Liberia, Côte d'Ivoire (Ivory Coast), Ghana, Togo, Burkina Faso, Mali, São Tomé and Príncipe, Saint Helena"],
+["Azores / Cape Verde", -1, "Ponta Delgada, Praia"],
+["Greenland", -2, "Nuuk, South Georgia, Fernando de Noronha (Brazil)"],
+["Brazil / Argentina", -3, "São Paulo, Rio de Janeiro, Brasília, Buenos Aires, Chile (Santiago), Uruguay, Paraguay, Suriname, French Guiana, Falkland Islands, Saint Pierre and Miquelon"],
+["Canada (Newfoundland)", -3.5, "St. John's"],
+["Canada (Atlantic) / Puerto Rico", -4, "Halifax, New Brunswick, Bermuda, Cuba, Dominican Republic, Venezuela, Bolivia, Guyana, Manaus (Brazil), Aruba, Curaçao, Bonaire, Sint Maarten, Saint Martin, Saint Barthélemy, Virgin Islands, Anguilla, Antigua and Barbuda, Barbados, Dominica, Grenada, Guadeloupe, Martinique, Montserrat, Saint Kitts and Nevis, Saint Lucia, Saint Vincent, Trinidad and Tobago, Pituffik (Greenland)"],
+["US Eastern", -5, "New York, Miami, Toronto, Quebec and Winnipeg (Canada), Jamaica, Haiti, Bahamas, Cayman Islands, Turks and Caicos, Panama, Colombia, Ecuador, Peru, Cancún (Mexico), Acre (Brazil), Easter Island (Chile)"],
+["US Central", -6, "Chicago, Texas, Mexico City, Alberta and Saskatchewan (Canada), Guatemala, Belize, Honduras, El Salvador, Nicaragua, Costa Rica, Galápagos (Ecuador)"],
+["US Mountain", -7, "Denver, Phoenix, Vancouver, British Columbia and Yukon (Canada), Sonora and Sinaloa (Mexico)"],
+["US Pacific", -8, "Los Angeles, San Francisco, Seattle, Las Vegas, Tijuana (Mexico), Pitcairn"],
+["US Alaska", -9, "Anchorage, Gambier Islands (French Polynesia)"],
+["Marquesas Islands", -9.5, "French Polynesia"],
+["US Hawaii", -10, "Honolulu, Tahiti (French Polynesia), Cook Islands, Aleutian Islands"],
+["American Samoa", -11, "Pago Pago, Niue, Midway"]];
+// Every country and territory, A to Z, from the same database.
+const C=[
+["Afghanistan", 4.5], ["Åland Islands", 2], ["Albania", 1], ["Algeria", 1], ["American Samoa", -11], ["Andorra", 1],
+["Angola", 1], ["Anguilla", -4], ["Antigua & Barbuda", -4], ["Argentina", -3], ["Armenia", 4], ["Aruba", -4],
+["Australia (Sydney, Melbourne)", 11], ["Australia (Adelaide)", 10.5], ["Australia (Brisbane)", 10], ["Australia (Darwin)", 9.5], ["Australia (Eucla)", 8.75], ["Australia (Perth)", 8],
+["Austria", 1], ["Azerbaijan", 4], ["Bahamas", -5], ["Bahrain", 3], ["Bangladesh", 6], ["Barbados", -4],
+["Belarus", 3], ["Belgium", 1], ["Belize", -6], ["Benin", 1], ["Bermuda", -4], ["Bhutan", 6],
+["Bolivia", -4], ["Bosnia & Herzegovina", 1], ["Botswana", 2], ["Brazil (Fernando de Noronha)", -2], ["Brazil (São Paulo, Rio de Janeiro)", -3], ["Brazil (Manaus)", -4],
+["Brazil (Acre)", -5], ["British Indian Ocean Territory", 6], ["British Virgin Islands", -4], ["Brunei", 8], ["Bulgaria", 2], ["Burkina Faso", 0],
+["Burundi", 2], ["Cambodia", 7], ["Cameroon", 1], ["Canada (Newfoundland)", -3.5], ["Canada (Halifax)", -4], ["Canada (Toronto, Montreal)", -5],
+["Canada (Edmonton, Calgary)", -6], ["Canada (Vancouver)", -7], ["Cape Verde", -1], ["Caribbean Netherlands", -4], ["Cayman Islands", -5], ["Central African Republic", 1],
+["Chad", 1], ["Chile (Santiago)", -3], ["Chile (Easter Island)", -5], ["China (Beijing, Shanghai)", 8], ["China (Xinjiang local time)", 6], ["Christmas Island", 7],
+["Cocos (Keeling) Islands", 6.5], ["Colombia", -5], ["Comoros", 3], ["Congo (Republic)", 1], ["Cook Islands", -10], ["Costa Rica", -6],
+["Côte d’Ivoire", 0], ["Crimea", 3], ["Croatia", 1], ["Cuba", -4], ["Curaçao", -4], ["Cyprus", 2],
+["Czechia", 1], ["Denmark", 1], ["Djibouti", 3], ["Dominica", -4], ["Dominican Republic", -4], ["DR Congo (Lubumbashi)", 2],
+["DR Congo (Kinshasa)", 1], ["East Timor", 9], ["Ecuador (Quito)", -5], ["Ecuador (Galápagos)", -6], ["Egypt", 2], ["El Salvador", -6],
+["Equatorial Guinea", 1], ["Eritrea", 3], ["Estonia", 2], ["Eswatini", 2], ["Ethiopia", 3], ["Falkland Islands", -3],
+["Faroe Islands", 0], ["Fiji", 12], ["Finland", 2], ["France", 1], ["French Guiana", -3], ["French Polynesia (Gambier Islands)", -9],
+["French Polynesia (Marquesas Islands)", -9.5], ["French Polynesia (Tahiti)", -10], ["French Southern Territories", 5], ["Gabon", 1], ["Gambia", 0], ["Georgia", 4],
+["Germany", 1], ["Ghana", 0], ["Gibraltar", 1], ["Greece", 2], ["Greenland (Danmarkshavn)", 0], ["Greenland (Nuuk)", -2],
+["Greenland (Pituffik)", -4], ["Grenada", -4], ["Guadeloupe", -4], ["Guam", 10], ["Guatemala", -6], ["Guernsey", 0],
+["Guinea", 0], ["Guinea-Bissau", 0], ["Guyana", -4], ["Haiti", -5], ["Honduras", -6], ["Hong Kong", 8],
+["Hungary", 1], ["Iceland", 0], ["India", 5.5], ["Indonesia (Papua)", 9], ["Indonesia (Bali, Sulawesi)", 8], ["Indonesia (Jakarta)", 7],
+["Iran", 3.5], ["Iraq", 3], ["Ireland", 0], ["Isle of Man", 0], ["Israel", 2], ["Italy", 1],
+["Jamaica", -5], ["Japan", 9], ["Jersey", 0], ["Jordan", 3], ["Kazakhstan", 5], ["Kenya", 3],
+["Kiribati (Kiritimati)", 14], ["Kiribati (Phoenix Islands)", 13], ["Kiribati (Tarawa)", 12], ["Kosovo", 1], ["Kuwait", 3], ["Kyrgyzstan", 6],
+["Laos", 7], ["Latvia", 2], ["Lebanon", 2], ["Lesotho", 2], ["Liberia", 0], ["Libya", 2],
+["Liechtenstein", 1], ["Lithuania", 2], ["Luxembourg", 1], ["Macau", 8], ["Madagascar", 3], ["Malawi", 2],
+["Malaysia", 8], ["Maldives", 5], ["Mali", 0], ["Malta", 1], ["Marshall Islands", 12], ["Martinique", -4],
+["Mauritania", 0], ["Mauritius", 4], ["Mayotte", 3], ["Mexico (Cancún)", -5], ["Mexico (Mexico City)", -6], ["Mexico (Sonora, Sinaloa)", -7],
+["Mexico (Tijuana)", -8], ["Micronesia (Pohnpei)", 11], ["Micronesia (Chuuk)", 10], ["Midway", -11], ["Moldova", 2], ["Monaco", 1],
+["Mongolia (Ulaanbaatar)", 8], ["Mongolia (Khovd)", 7], ["Montenegro", 1], ["Montserrat", -4], ["Morocco", 0], ["Mozambique", 2],
+["Myanmar", 6.5], ["Namibia", 2], ["Nauru", 12], ["Nepal", 5.75], ["Netherlands", 1], ["New Caledonia", 11],
+["New Zealand (Chatham Islands)", 13.75], ["New Zealand (Auckland, Wellington)", 13], ["Nicaragua", -6], ["Niger", 1], ["Nigeria", 1], ["Niue", -11],
+["Norfolk Island", 12], ["North Korea", 9], ["North Macedonia", 1], ["Northern Mariana Islands", 10], ["Norway", 1], ["Oman", 4],
+["Pakistan", 5], ["Palau", 9], ["Palestine", 2], ["Panama", -5], ["Papua New Guinea (Bougainville)", 11], ["Papua New Guinea (Port Moresby)", 10],
+["Paraguay", -3], ["Peru", -5], ["Philippines", 8], ["Pitcairn", -8], ["Poland", 1], ["Portugal (Lisbon, Madeira)", 0],
+["Portugal (Azores)", -1], ["Puerto Rico", -4], ["Qatar", 3], ["Réunion", 4], ["Romania", 2], ["Russia (Kamchatka)", 12],
+["Russia (Magadan, Sakhalin)", 11], ["Russia (Vladivostok)", 10], ["Russia (Yakutsk)", 9], ["Russia (Irkutsk)", 8], ["Russia (Novosibirsk)", 7], ["Russia (Omsk)", 6],
+["Russia (Yekaterinburg)", 5], ["Russia (Samara)", 4], ["Russia (Moscow)", 3], ["Russia (Kaliningrad)", 2], ["Rwanda", 2], ["Saint Barthélemy", -4],
+["Saint Helena", 0], ["Saint Kitts & Nevis", -4], ["Saint Lucia", -4], ["Saint Martin", -4], ["Saint Pierre & Miquelon", -3], ["Saint Vincent & the Grenadines", -4],
+["Samoa", 13], ["San Marino", 1], ["São Tomé & Príncipe", 0], ["Saudi Arabia", 3], ["Senegal", 0], ["Serbia", 1],
+["Seychelles", 4], ["Sierra Leone", 0], ["Singapore", 8], ["Sint Maarten", -4], ["Slovakia", 1], ["Slovenia", 1],
+["Solomon Islands", 11], ["Somalia", 3], ["South Africa", 2], ["South Georgia & the South Sandwich Islands", -2], ["South Korea", 9], ["South Sudan", 2],
+["Spain (Madrid)", 1], ["Spain (Canary Islands)", 0], ["Sri Lanka", 5.5], ["Sudan", 2], ["Suriname", -3], ["Svalbard & Jan Mayen", 1],
+["Sweden", 1], ["Switzerland", 1], ["Syria", 3], ["Taiwan", 8], ["Tajikistan", 5], ["Tanzania", 3],
+["Thailand", 7], ["Togo", 0], ["Tokelau", 13], ["Tonga", 13], ["Trinidad & Tobago", -4], ["Tunisia", 1],
+["Turkey", 3], ["Turkmenistan", 5], ["Turks & Caicos Islands", -5], ["Tuvalu", 12], ["Uganda", 3], ["Ukraine (Kyiv)", 2],
+["United Arab Emirates", 4], ["United Kingdom", 0], ["United States (New York)", -5], ["United States (Chicago)", -6], ["United States (Denver, Phoenix)", -7], ["United States (Los Angeles)", -8],
+["United States (Alaska)", -9], ["United States (Hawaii)", -10], ["Uruguay", -3], ["US Virgin Islands", -4], ["Uzbekistan", 5], ["Vanuatu", 11],
+["Vatican City", 1], ["Venezuela", -4], ["Vietnam", 7], ["Wake Island", 12], ["Wallis & Futuna", 12], ["Western Sahara", 0],
+["Yemen", 3], ["Zambia", 2], ["Zimbabwe", 2]];
+const S=["State 2928 (server time, UTC)",0,""];
+const ALIAS={"Netherlands":"Holland Nederland","United Kingdom":"UK England Scotland Wales Northern Ireland Britain","United Arab Emirates":"UAE Dubai","United States":"USA America","Czechia":"Czech Republic","Turkey":"Turkiye","Côte d’Ivoire":"Ivory Coast","Myanmar":"Burma","East Timor":"Timor-Leste","Cape Verde":"Cabo Verde","Eswatini":"Swaziland","Vatican City":"Holy See","Caribbean Netherlands":"Bonaire Saba Statia"};
+const $=i=>document.getElementById(i),H=36e5,fmt=n=>n.toLocaleString('en-US');
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+// Stay on a New Year until 24 hours after the last place reaches it, then roll over.
+const yearFor=now=>{const y=new Date(now).getUTCFullYear();return now<Date.UTC(y,0,1)+35*H?y:y+1};
+const left=(z,now,y)=>Math.ceil((Date.UTC(y,0,1)-z[1]*H-now)/1000);
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
+let pin=mem('pin'),view=mem('view')==='Z'?'Z':'C';
+// 60 icicles around the furnace door: one turns to fire each second.
+$('burst').innerHTML=Array.from({length:60},(_,i)=>`<g transform="rotate(${i*6} 200 270)"><path d="M195.5 152L200 ${[133,139,136,141][i%4]}L204.5 152Z"/></g>`).join('');
+const rays=[...$('burst').children];
+$('huts').innerHTML=Z.map(()=>'<svg viewBox="0 0 26 24"><path d="M4 23V11H22V23Z" fill="#3c6271"/><path d="M0 13L13 1L26 13Q19 11 13 12T0 13Z" fill="#fff" stroke="#8fbdce"/><rect class="w" x="9" y="14" width="8" height="7" rx="1"/></svg>').join('');
+const huts=[...$('huts').children];
+const V={};
+for(const [k,data] of [['C',C],['Z',Z]]){
+ const box=$('list'+k);
+ box.innerHTML=data.map(z=>`<button class="row"><b>${z[0]}</b><small></small>${z[2]?`<span>${z[2]}</span>`:''}<strong></strong></button>`).join('');
+ V[k]={box,data,rows:[...box.children],hay:data.map(z=>plain(z[0]+' '+(z[2]||'')+' '+(ALIAS[z[0].split(' (')[0]]||'')))};
+ V[k].rows.forEach((r,i)=>{r.onclick=()=>{setPin(data[i][0]);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+}
+const setPin=v=>{pin=v;mem('pin',v);draw()};
+function find(){const q=plain($('q').value.trim());let n=0;
+ for(const k in V)V[k].rows.forEach((r,i)=>{r.hidden=!V[k].hay[i].includes(q);if(k===view)n+=!r.hidden});
+ $('none').hidden=n>0;
+ try{sessionStorage.setItem('q',$('q').value)}catch{}}
+function show(v){view=v;mem('view',v);
+ for(const k in V){V[k].box.hidden=k!==v;$('tab'+k).setAttribute('aria-pressed',k===v)}
+ find();draw()}
+const when=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+// Event days follow server time: each runs from 00:00 to 24:00 UTC.
+const E=[...document.querySelectorAll('.day')].map((el,i)=>({el,out:el.querySelector('.top span'),name:el.querySelector('h3').textContent,date:el.querySelector('.top b').textContent,at:Date.UTC(2026,11,29+i)}));
+const events=now=>E.forEach(e=>{const s=Math.ceil((e.at-now)/1000),on=s<=0&&now<e.at+24*H;
+ e.el.className='day'+(on?' now':s<=0?' over':'');
+ e.out.textContent=s>0?'Starts in '+fmt(s)+' seconds':on?'On now, '+fmt(Math.ceil((e.at+24*H-now)/1000))+' seconds left':'Finished'});
+const clock=new Intl.DateTimeFormat('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+function draw(){
+ const now=Date.now(),y=yearFor(now);
+ events(now);
+ $('year').textContent='to '+y;
+ const z=pin&&(C.find(c=>c[0]===pin)||Z.find(c=>c[0].startsWith(pin)))||S,{data,rows}=V[view];
+ data.forEach((d,i)=>{const s=left(d,now,y),r=rows[i];
+  r.className=s>0?'row':'row done';r.setAttribute('aria-pressed',z===d);
+  r.children[1].textContent='Now '+clock.format(now+d[1]*H)+' there';
+  r.lastChild.textContent=s>0?fmt(s):'Happy New Year!'});
+ const s=left(z,now,y),on=s>0?(60-s%60)%60||60:60;
+ rays.forEach((g,i)=>g.setAttribute('class',i<on?'on':''));
+ const lit=Z.map(d=>left(d,now,y)<=0),n=lit.filter(Boolean).length;
+ huts.forEach((h,i)=>h.setAttribute('class',lit[i]?'on':''));
+ $('litn').textContent=n+' of '+Z.length+' time zones have made it to '+y;
+ $('lead').textContent=s>0?'Keep the furnace burning until midnight':'We survived the storm!';
+ $('big').textContent=s>0?fmt(s):y;
+ $('unit').textContent=s>0?(s===1?'second':'seconds'):'Happy New Year!';
+ $('who').textContent=z===S?'State 2928 New Year, 00:00 UTC':z[0];
+ $('sub').textContent='That is '+when.format(Date.UTC(y,0,1)-z[1]*H)+' your time';
+ $('next').hidden=z===S;
+}
+const put=async(b,t)=>{const l=b.dataset.l||=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=l,1800)};
+// Discord turns <t:UNIX:R> into a live relative time for every reader. 2,000 characters a message, so it uses time zones.
+const discord=y=>'**State 2928 New Year '+y+' countdown**\n'+[S,...Z].map((z,i)=>{const l=z[0]+' - <t:'+(Date.UTC(y,0,1)-z[1]*H)/1000+':R>';return i?l:'**'+l+'**\n'}).join('\n');
+$('disc').onclick=()=>put($('disc'),discord(yearFor(Date.now())));
+$('copy').onclick=()=>{const now=Date.now(),y=yearFor(now);put($('copy'),'State 2928 New Year '+y+' in seconds\n'+[S,...Z].map(z=>{const s=left(z,now,y);return z[0]+' - '+(s>0?fmt(s):'Happy New Year!')}).join('\n'))};
+$('evd').onclick=()=>put($('evd'),'**2928: The New Year\'s Countdown**\n'+E.map(e=>'**'+e.date+' '+e.name+'** - <t:'+e.at/1000+':R>').join('\n'));
+$('next').onclick=()=>setPin(null);
+$('tabC').onclick=()=>show('C');$('tabZ').onclick=()=>show('Z');
+try{$('q').value=sessionStorage.getItem('q')||''}catch{}
+$('q').oninput=find;
+show(view);
+// Blizzard: only runs while the top of the page is on screen, and never with reduced motion.
+const cv=$('snow'),cx=cv.getContext('2d');let W=0,HH=0,run=false,last=0;
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),z:.3+Math.random()*.7}));
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;HH=cv.clientHeight;cv.width=W*d;cv.height=HH*d;cx.setTransform(d,0,0,d,0,0)};
+const blow=t=>{if(!run)return;const dt=Math.min((t-last)/1000,.05);last=t;cx.clearRect(0,0,W,HH);cx.fillStyle='#fff';
+ for(const f of flakes){f.x=(f.x+dt*f.z*110/W+1)%1;f.y=(f.y+dt*f.z*130/HH)%1;cx.globalAlpha=.35+f.z*.55;cx.beginPath();cx.arc(f.x*W,f.y*HH,f.z*3.2,0,7);cx.fill()}
+ requestAnimationFrame(blow)};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ const io=new IntersectionObserver(e=>{const on=e[e.length-1].isIntersecting;if(on&&!run){run=true;last=performance.now();requestAnimationFrame(blow)}else if(!on)run=false});io.observe(cv);
+}
+const tick=()=>{draw();setTimeout(tick,1000-Date.now()%1000+5)};
+tick();
+document.addEventListener('visibilitychange',()=>document.hidden||draw());
+}
+</script></body></html>
