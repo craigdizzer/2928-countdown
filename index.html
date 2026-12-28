@@ -27,10 +27,10 @@ header::after{content:"";position:absolute;inset:auto 0 0;height:150px;backgroun
 .t.ice b{background-image:linear-gradient(#fff 12%,#bfeaff 42%,#46a6f2 56%,#a9e0ff 88%)}
 h1{margin:0;font:400 clamp(44px,13vw,84px)/1.04 'Lilita One',Outfit,sans-serif;text-transform:uppercase}
 #lead{display:inline-block;margin:8px 0 0;padding:4px 18px;border-radius:8px;background:#0b2146d9;color:#fff;font-weight:600}
-#sky{position:relative;width:min(108%,520px);margin:0 0 -2px calc(50% - min(54%,260px));aspect-ratio:1;background:url(img/furnace.webp) center/100% 100% no-repeat;filter:drop-shadow(0 16px 14px #0b214680)}
+#sky{position:relative;width:min(108%,520px);margin:0 0 -2px calc(50% - min(54%,260px));aspect-ratio:1;background:url(img/furnace-60.webp) center/100% 100% no-repeat;filter:drop-shadow(0 16px 14px #0b214680)}
 #sky svg{width:100%;height:100%;display:block;overflow:visible}
-#burst path{stroke:#3a2a22;stroke-width:9;fill:none}
-#burst .on path{stroke:#ffc24a}
+#burst image{opacity:0;transition:opacity .25s}
+#burst .on{opacity:1}
 #flame{transform-origin:509px 815px;animation:f 1.6s ease-in-out infinite alternate}
 @keyframes f{to{transform:scale(1.04,1.14)}}
 #mid{position:absolute;left:29%;right:29.4%;top:45%;height:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
@@ -245,8 +245,8 @@ const yearFor=now=>{const y=new Date(now).getUTCFullYear();return now<Date.UTC(y
 const left=(z,now,y)=>Math.ceil((Date.UTC(y,0,1)-z[1]*H-now)/1000);
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
 let pin=mem('pin'),view=mem('view')==='Z'?'Z':'C';
-// 60 glowing segments on the rim of the furnace door, one per second.
-$('burst').innerHTML=Array.from({length:60},(_,i)=>`<g transform="rotate(${i*6+3} 509.5 592.5)"><path d="M499.5 364.3A228.5 228.5 0 0 1 519.5 364.3"/></g>`).join('');
+// 60 teeth around the furnace door: one lights up every second.
+$('burst').innerHTML=Array.from({length:60},(_,i)=>`<image href="img/tooth.webp" x="487.0" y="294.5" width="45.0" height="56.0" transform="rotate(${i*6+3} 509.5 592.5)"/>`).join('');
 const rays=[...$('burst').children];
 $('huts').innerHTML=Z.map(()=>'<i></i>').join('');
 const huts=[...$('huts').children];
