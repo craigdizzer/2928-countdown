@@ -106,7 +106,16 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #skip{position:fixed;inset:0;z-index:13;width:100%;border:0;background:none;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;font:600 16px Outfit,system-ui,sans-serif;text-shadow:0 1px 5px #000;-webkit-tap-highlight-color:transparent}#skip:focus{outline:none}
 .pop{position:fixed;z-index:11;pointer-events:none;translate:-50% -50%;font:400 44px/1 'Lilita One',Outfit,sans-serif;color:#fff;white-space:nowrap;-webkit-text-stroke:8px #c4156e;paint-order:stroke fill}
 .pop.big{font-size:min(12vw,100px)}
-#girl{grid-column:1/-1}
+#girl,#race{grid-column:1/-1}
+#race{position:relative}
+#raceC{display:block;width:100%;aspect-ratio:4/5;max-height:82vh;touch-action:pan-y;background:#173a78}
+#race.run #raceC{touch-action:none;cursor:ew-resize}
+#raceO{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:#0b2146b8}
+#raceO img{width:min(66%,330px);height:auto;border-radius:16px;border:4px solid #ffd24a;box-shadow:0 8px 0 #0b214680}
+#raceO p{margin:0;font-weight:700;font-size:18px;line-height:1.3;max-width:24em}#raceO small{font-size:15px;font-weight:600;color:#cfe0ff;max-width:26em}
+#raceBtn{min-height:62px;padding:6px 34px 11px;font-size:28px}
+#race.run #raceO{display:none}#raceP{display:none}
+#race.run #raceP{display:grid;place-items:center;position:absolute;right:10px;top:78px;width:46px;height:46px;border:3px solid #0f2f66;border-radius:12px;background:#3b93ea;padding:0}#raceP::before{content:"";width:16px;height:18px;border:solid #fff;border-width:0 5px}
 #girl{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #stage{display:block;width:100%;height:auto}
 #girl{position:relative}#girl:not(.on) #aim{display:none}
@@ -148,6 +157,9 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 <g transform="translate(4 24)" clip-path="url(#gclip)"><image id="lady" href="img/thrower.webp" width="1176" height="318"/></g>
 <image id="knife" href="img/knife.webp" x="-92" y="-19.35" width="92" height="38.7" visibility="hidden"/>
 </svg><span id="go" class="act">Start</span><span id="girlT" aria-live="polite">Land the knives between them!</span></button>
+<div class="pal" id="race"><canvas id="raceC" role="img" aria-label="Racing game: Craig in his blue dress drives a kart over a snowy road, seen from behind"></canvas>
+<div id="raceO"><img src="img/bonita.webp" width="640" height="640" alt="Fast and Bonita: Craig in a blue princess dress racing a kart"><p id="raceTxt">Dodge, grab crowns, meet your friends!</p><button class="act" id="raceBtn">Start race</button><small>Slide your finger to steer, or use the arrow keys. At every checkpoint, one of the 16 gives you something.</small></div>
+<button id="raceP" aria-label="Pause"></button></div>
 </div>
 <h2><span class="t ice" data-t="Your midnight"><b>Your midnight</b></span></h2>
 <div class="panel"><p class="intro">Find your country and tap it to put it in the furnace.</p>
@@ -561,4 +573,5 @@ const tick=()=>{draw();setTimeout(tick,1000-Date.now()%1000+5)};
 tick();
 document.addEventListener('visibilitychange',()=>document.hidden||draw());
 }
-</script></body></html>
+</script>
+<script src="race.js"></script></body></html>
