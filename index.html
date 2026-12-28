@@ -38,6 +38,11 @@ h1{margin:0;font:400 clamp(44px,13vw,84px)/1.04 'Lilita One',Outfit,sans-serif;t
 #unit{font-weight:600;text-shadow:0 1px 4px #000}
 #who{font-size:21px;font-weight:700;line-height:1.25;margin:2px auto 0;max-width:24em}
 #sub{margin:2px 0 12px;font-weight:600}
+#units{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,440px);margin:0 auto 14px;padding:4px;border-radius:12px;background:var(--navy)}
+#units button{min-height:46px;padding:0 2px;border:0;border-radius:9px;background:none;color:#cfe0ff;font:400 17px/1 'Lilita One',Outfit,sans-serif}
+#units [aria-pressed=true]{background:linear-gradient(#ffd75c,#ff9a1c);color:#4a1f02;box-shadow:inset 0 2px 0 #fff3b8}
+#big.long{font-size:clamp(27px,8.2vw,42px)}
+#big.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:clamp(25px,7.6vw,40px)}#big.grid i{display:block;font:600 14px/1.1 Outfit,sans-serif;text-shadow:0 1px 4px #000}
 #lit{margin:0 auto 14px;max-width:520px;padding:12px 10px 8px;border-radius:14px;background:#ffffff59}
 #huts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 3px}
 #huts i{width:34px;height:42px;background:url(img/cabin-dark.webp) center/contain no-repeat}
@@ -57,8 +62,9 @@ h1{margin:0;font:400 clamp(44px,13vw,84px)/1.04 'Lilita One',Outfit,sans-serif;t
 <g id="burst"></g></svg>
 <div id="mid"><div id="big">&nbsp;</div><div id="unit">seconds</div></div></div>
 <p id="who">State 2928</p><p id="sub"></p>
+<div id="units" role="group" aria-label="Show the time in"><button data-u="s">Seconds</button><button data-u="m">Minutes</button><button data-u="h">Hours</button><button data-u="d">Days</button></div>
 <div id="lit"><div id="huts" aria-hidden="true"></div><p id="litn"></p></div>
-<button class="act" id="disc">Copy for Discord</button><button class="act alt" id="copy">Copy seconds</button><button class="act" id="wishB" hidden>Your New Year's wish</button><button class="act alt" id="next" hidden>Back to State 2928</button>
+<button class="act" id="disc">Copy for Discord</button><button class="act alt" id="copy">Copy times</button><button class="act" id="wishB" hidden>Your New Year's wish</button><button class="act alt" id="next" hidden>Back to State 2928</button>
 </div></header>
 <style>
 main{max-width:820px;margin:auto;padding:6px 14px 40px}
@@ -96,7 +102,8 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 #dragon.hot{position:relative;z-index:9}#dragon.hot #dragonC{opacity:1}
 #show{position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
 #night{position:fixed;inset:0;z-index:8;pointer-events:none;background:linear-gradient(#060b24,#2a1048);opacity:0;transition:opacity .5s}
-#night.on{opacity:.86}
+#night.on{opacity:.86}#night.show{opacity:.7}#night.show.dark{opacity:.88}
+#skip{position:fixed;inset:0;z-index:13;width:100%;border:0;background:none;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;font:600 16px Outfit,system-ui,sans-serif;text-shadow:0 1px 5px #000;-webkit-tap-highlight-color:transparent}#skip:focus{outline:none}
 .pop{position:fixed;z-index:11;pointer-events:none;translate:-50% -50%;font:400 44px/1 'Lilita One',Outfit,sans-serif;color:#fff;white-space:nowrap;-webkit-text-stroke:8px #c4156e;paint-order:stroke fill}
 .pop.big{font-size:min(12vw,100px)}
 #girl{grid-column:1/-1}
@@ -125,7 +132,7 @@ footer{padding:0 20px 40px;text-align:center;font-size:14px;font-weight:600}
 <p id="wishP1"></p><p id="wishP2"></p><p id="wishP3"></p><p id="wishP4"></p>
 <p id="wishT"></p><p id="wishC"></p>
 <button class="act" id="wishX">Into the new year!</button><div id="wishF" aria-hidden="true"></div></div>
-<div id="night"></div><canvas id="show" aria-hidden="true"></canvas>
+<div id="night"></div><canvas id="show" aria-hidden="true"></canvas><button id="skip" hidden>Tap to skip</button>
 <main>
 <div id="pals">
 <button class="pal" id="dragon"><i class="pic"><img src="img/dragon.jpg" width="661" height="591" alt="A purple dragon in a Christmas hat pressing a big red button on a phone"><canvas id="dragonC" width="520" height="465" aria-hidden="true"></canvas></i><span id="dragonT" aria-live="polite">Press the button!</span></button>
@@ -246,6 +253,18 @@ const $=i=>document.getElementById(i),H=36e5,fmt=n=>n.toLocaleString('en-US');
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 // Stay on a New Year for the first week of January, then roll over to the next one.
 const yearFor=now=>{const y=new Date(now).getUTCFullYear();return now<Date.UTC(y,0,8)?y:y+1};
+// Time styles: 337,615 / 5,626:55 / 93:46:55 / 3d 21:46:55
+let unit=mem('unit')||'s';if(!'smhd'.includes(unit)||unit.length!==1)unit='s';
+const two=n=>String(n).padStart(2,'0');
+const split=s=>[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
+const show4=s=>{const [d,h,m,x]=split(s);return unit==='m'?fmt(Math.floor(s/60))+':'+two(x):unit==='h'?Math.floor(s/3600)+':'+two(m)+':'+two(x):unit==='d'?(d?d+'d ':'')+two(h)+':'+two(m)+':'+two(x):fmt(s)};
+const bigTime=s=>{const b=$('big'),u=$('unit'),grid=unit==='d'&&s>60;
+ b.className=grid?'grid':unit==='h'&&s>60?'long':'';u.hidden=grid;
+ // The last minute always counts in plain seconds.
+ if(s<=60||unit==='s'){b.textContent=fmt(s);u.textContent=s===1?'second':'seconds';return}
+ if(!grid){b.textContent=show4(s);u.textContent=unit==='m'?'minutes : seconds':'hours : min : sec';return}
+ const [d,h,m,x]=split(s),W=['day','hour','minute','second'];if(b.children.length!==4)b.innerHTML='<span></span>'.repeat(4);
+ [d,h,m,x].forEach((n,i)=>{const e=b.children[i],t=n+'|'+i;if(e.dataset.t===t)return;e.dataset.t=t;e.innerHTML=n+'<i>'+W[i]+(n===1?'':'s')+'</i>'})};
 const left=(z,now,y)=>Math.ceil((Date.UTC(y,0,1)-z[1]*H-now)/1000);
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
 let pin=mem('pin'),view=mem('view')==='Z'?'Z':'C';
@@ -277,16 +296,15 @@ function draw(){
  const z=pin&&(C.find(c=>c[0]===pin)||Z.find(c=>c[0].startsWith(pin)))||S,{data,rows}=V[view];
  data.forEach((d,i)=>{const s=left(d,now,y),r=rows[i];
   r.className=s>0?'row':'row done';r.setAttribute('aria-pressed',z===d);
-  r.children[1].textContent='Now '+clock.format(now+d[1]*H)+' there';
-  r.lastChild.textContent=s>0?fmt(s):'Happy New Year!'});
+  r.children[1].textContent='Now '+clock.format(now+d[1]*H);
+  r.lastChild.textContent=s>0?show4(s):'Happy New Year!'});
  const s=left(z,now,y),on=s>0?(60-s%60)%60||60:60;
  rays.forEach((g,i)=>g.setAttribute('class',i<on?'on':''));
  const lit=Z.map(d=>left(d,now,y)<=0),n=lit.filter(Boolean).length;
  huts.forEach((h,i)=>h.className=lit[i]?'on':'');
  $('litn').textContent=n+' of '+Z.length+' time zones have made it to '+y;
  $('lead').textContent=s>0?'Keep the furnace burning until midnight':'We survived the storm!';
- $('big').textContent=s>0?fmt(s):y;
- $('unit').textContent=s>0?(s===1?'second':'seconds'):'Happy New Year!';
+ if(s>0)bigTime(s);else{$('big').className='';$('unit').hidden=false;$('big').textContent=y;$('unit').textContent='Happy New Year!'}
  $('who').textContent=z===S?'State 2928 New Year, 00:00 UTC':z[0];
  $('sub').textContent='That is '+when.format(Date.UTC(y,0,1)-z[1]*H)+' your time';
  $('next').hidden=z===S;
@@ -296,7 +314,9 @@ const put=async(b,t)=>{const l=b.dataset.l||=b.textContent;try{await navigator.c
 // Discord turns <t:UNIX:R> into a live relative time for every reader. 2,000 characters a message, so it uses time zones.
 const discord=y=>'**State 2928 New Year '+y+' countdown**\n'+[S,...Z].map((z,i)=>{const l=z[0]+' - <t:'+(Date.UTC(y,0,1)-z[1]*H)/1000+':R>';return i?l:'**'+l+'**\n'}).join('\n');
 $('disc').onclick=()=>put($('disc'),discord(yearFor(Date.now())));
-$('copy').onclick=()=>{const now=Date.now(),y=yearFor(now);put($('copy'),'State 2928 New Year '+y+' in seconds\n'+[S,...Z].map(z=>{const s=left(z,now,y);return z[0]+' - '+(s>0?fmt(s):'Happy New Year!')}).join('\n'))};
+for(const b of $('units').children)b.onclick=()=>{unit=b.dataset.u;mem('unit',unit);units();draw()};
+const units=()=>{for(const b of $('units').children)b.setAttribute('aria-pressed',b.dataset.u===unit)};units();
+$('copy').onclick=()=>{const now=Date.now(),y=yearFor(now);put($('copy'),'State 2928 New Year '+y+' countdown'+{s:' in seconds',m:' (minutes:seconds)',h:' (hours:minutes:seconds)',d:''}[unit]+'\n'+[S,...Z].map(z=>{const s=left(z,now,y);return z[0]+' - '+(s>0?show4(s):'Happy New Year!')}).join('\n'))};
 $('next').onclick=()=>setPin(null);
 // The dragon sets off fireworks, the sheep counts reps.
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -305,22 +325,57 @@ let booms=0,reps=0,busy=false,seen=0,nightT=0;
 const sc=$('show'),g=sc.getContext('2d'),rockets=[],bits=[],rnd=(a,b)=>a+Math.random()*(b-a);
 const fit=()=>{const d=Math.min(devicePixelRatio||1,2);sc.width=innerWidth*d;sc.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)};
 addEventListener('resize',fit);fit();
-const bit=(x,y,a,v,c,life,o={})=>{if(bits.length<1100)bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life,t:0,w:o.w||2.6,grav:o.grav??90,drag:o.drag??1.5,tw:o.tw})};
+const bit=(x,y,a,v,c,life,o={})=>{if(bits.length<(gala?1900*lite:1100))bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life,t:0,w:o.w||2.6,grav:o.grav??90,drag:o.drag??1.5,tw:o.tw})};
 // Soft flame blobs, drawn once and reused.
 const FL=['#fff6d8','#ffc24a','#ff7a2e','#d83ac0'].map(c=>{const m=document.createElement('canvas');m.width=m.height=64;const q=m.getContext('2d'),G=q.createRadialGradient(32,32,0,32,32,32);G.addColorStop(0,c);G.addColorStop(1,'transparent');q.fillStyle=G;q.fillRect(0,0,64,64);return m});
 let breath=null;
 const PAL=[['#ff4fd8','#c77dff'],['#ffd24a','#ff8a4c'],['#4be3ff','#ffffff'],['#7dff8a','#ffe14a'],['#ff5a5a','#ffc1e6']];
-const burst=(x,y,k)=>{const [a,b]=PAL[k%5],R=Math.min(innerWidth,700)*rnd(.55,.8),kind=k%4,n=90;
+let gala=null,glyph=null,lite=1,slow=0;const flutter=[];
+const burst=(x,y,k,kind=k%4,pal=PAL[k%5])=>{const [a,b]=pal,R=Math.min(innerWidth,700)*rnd(.55,.8),n=Math.round(90*lite);
  for(let i=0;i<n;i++){const t=i/n*Math.PI*2;
   if(kind===0)bit(x,y,t,R*rnd(.25,1.05),i%2?a:b,rnd(1.1,1.8));                              // full ball
   else if(kind===1){bit(x,y,t,R,a,1.4);if(i%2)bit(x,y,t,R*.55,b,1.3)}                        // double ring
   else if(kind===2)bit(x,y,t,R*rnd(.4,.8),i%5?a:'#fff',rnd(1.9,2.7),{grav:150,w:3,drag:1.9}); // willow
   else{const q=Math.sin(t),X=16*q*q*q,Y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));bit(x,y,Math.atan2(Y,X),Math.hypot(X,Y)*R/17,i%3?a:b,1.6,{grav:45})}} // heart
- for(let i=0;i<26;i++)bit(x,y,rnd(0,7),R*rnd(.1,.6),'#fff',rnd(1.4,2.2),{tw:true,w:2});
- bits.push({x,y,vx:0,vy:0,c:b,life:.45,t:0,glow:R*.42,grav:0,drag:0,w:0})};
+ for(let i=0;i<26*lite;i++)bit(x,y,rnd(0,7),R*rnd(.1,.6),'#fff',rnd(1.4,2.2),{tw:true,w:2});
+ bits.push({x,y,vx:0,vy:0,c:b,life:gala?.8:.45,t:0,dim:gala?.4:1,glow:R*.42,grav:0,drag:0,w:0})};
+// The New Year's show: a list of moments, played by the same loop that draws the sparks.
+const GOLD=['#ffd24a','#fff0b0'];
+const sample=t=>{const c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true});c.width=560;c.height=220;q.font="400 210px 'Lilita One',Outfit,sans-serif";q.textAlign='center';q.textBaseline='middle';q.fillText(t,280,116,540);
+ const d=q.getImageData(0,0,560,220).data,o=[],st=lite<1?12:9;for(let y=0;y<220;y+=st)for(let x=(y/st%2)*st/2;x<560;x+=st)if(d[(y*560+Math.floor(x))*4+3]>130)o.push([(x-280)/560,(y-110)/560]);
+ for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
+const word=(t,cols)=>{const o=sample(t),W=Math.min(innerWidth*.94,820),cx=innerWidth/2,cy=innerHeight*.33,old=glyph||[],n=Math.max(o.length,old.length);
+ glyph=Array.from({length:n},(_,i)=>{const h=o[i%o.length],e=old[i]||(old.length?old[i%old.length]:{x:cx+rnd(-20,20),y:innerHeight*.75});return {x:e.x,y:e.y,tx:cx+h[0]*W,ty:cy+h[1]*W,wait:rnd(0,.45),c:cols[i%cols.length],f:rnd(0,6)}})};
+const spell=(dt,now)=>{const w=Math.min(innerWidth*.94,820)/560*6;for(const p of glyph){if((p.wait-=dt)<0){const k=1-Math.exp(-5.5*dt);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
+  const a=.86+.14*Math.sin(now/130+p.f);g.fillStyle=p.c;g.globalAlpha=a*.3;g.fillRect(p.x-w*1.4,p.y-w*1.4,w*2.8,w*2.8);g.globalAlpha=a;g.fillRect(p.x-w/2,p.y-w/2,w,w)}};
+const shatter=()=>{const cx=innerWidth/2,cy=innerHeight*.33;for(const p of glyph||[])bit(p.x,p.y,Math.atan2(p.y-cy,p.x-cx)+rnd(-.5,.5),rnd(90,420),p.c,rnd(.9,1.8),{grav:120});glyph=null};
+const confetti=n=>{for(let i=0;i<n*lite;i++)flutter.push({x:rnd(0,innerWidth),y:rnd(-innerHeight*.7,-10),v:rnd(110,230),s:rnd(6,12),a:rnd(0,6),w:rnd(3,8),c:['#ffd24a','#ffb02e','#8fd8ff','#dff4ff','#a855f7','#e9a8ff'][i%6]})};
+const paper=dt=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;for(let i=flutter.length-1;i>=0;i--){const c=flutter[i];c.a+=c.w*dt;c.y+=c.v*dt;c.x+=Math.sin(c.a*.7)*45*dt;if(c.y>innerHeight+20){flutter.splice(i,1);continue}
+  g.fillStyle=c.c;g.save();g.translate(c.x,c.y);g.rotate(c.a*.5);g.scale(1,Math.cos(c.a));g.fillRect(-c.s/2,-c.s*.35,c.s,c.s*.7);g.restore()}};
+const direct=(dt,now)=>{gala.t+=dt;
+ // On a slow phone, use fewer sparks.
+ slow+=((now-gala.last)-slow)*.08;gala.last=now;if(gala.t>1.5&&slow>30&&lite===1)lite=.5;
+ while(gala&&gala.q.length&&gala.q[0][0]<=gala.t)gala.q.shift()[1]()};
+const curtain=()=>{gala=null;$('night').classList.remove('on','show','dark');$('skip').hidden=true};
+const endShow=()=>{rockets.length=0;breath=null;if(glyph)shatter();curtain()};
+const bigShow=y=>{if(calm.matches||gala)return;lite=1;slow=16;const q=[],w=()=>innerWidth,h=()=>innerHeight;
+ q.push([.5,()=>{const b=$('sky').getBoundingClientRect();breath={x:b.left+b.width*.6,y:b.top+b.width*.082,s:Math.min(b.width*.62,280),t:0,d:2.8,n:0}}]);
+ let t=1.4,i=0;while(t<7){const l=i%2,k=i;q.push([t,()=>launch(w()*(l?.96:.04),h(),w()*(l?rnd(.5,.92):rnd(.08,.5)),h()*rnd(.1,.5),k)]);t+=Math.max(.15,.62-i*.034);i++}
+ q.push([7.2,()=>$('night').classList.add('dark')]);
+ q.push([7.7,()=>word('2928',['#ffd24a','#ff9a2e','#fff0b0'])]);
+ q.push([10.6,()=>word(String(y),['#8fd8ff','#ffffff','#46a6f2'])]);
+ q.push([13.5,shatter]);
+ for(const [at,dir] of [[13.6,1],[14.9,-1]])for(let n=0;n<7;n++)q.push([at+n*.15,()=>burst(w()*(dir>0?.08+n*.14:.92-n*.14),h()*(.2+.12*(n%2)),n,2,GOLD)]);
+ q.push([13.7,()=>confetti(170)]);
+ q.push([14.4,()=>pop(w()/2,h()*.45,'HAPPY '+y+'!',true)]);
+ q.push([17,curtain]);
+ q.sort((a,b)=>a[0]-b[0]);
+ clearTimeout(nightT);$('night').classList.add('on','show');$('skip').hidden=false;$('skip').focus({preventScroll:true});
+ gala={t:0,q,last:performance.now()};wake()};
 const launch=(x,y,tx,ty,k,wait=0)=>rockets.push({x0:x,y0:y,tx,ty,k,t:-wait,d:.75,px:x,py:y});
 const wake=()=>{if(!busy){busy=true;seen=performance.now();requestAnimationFrame(fly)}};
 function fly(now){const dt=Math.min((now-seen)/1000,.04);seen=now;g.clearRect(0,0,innerWidth,innerHeight);g.globalCompositeOperation='lighter';g.lineCap='round';
+ if(gala)direct(dt,now);
  if(breath){const b=breath;b.t+=dt;if(b.t>b.d)breath=null;else if(b.t>0){for(b.n+=dt*130;b.n>1;b.n--){const a=rnd(-.95,-.5),v=b.s*rnd(1.7,2.7);bits.push({x:b.x+rnd(-3,3),y:b.y+rnd(-3,3),vx:Math.cos(a)*v,vy:Math.sin(a)*v,up:b.s*1.5,fire:true,w:b.s*rnd(.16,.27),t:0,life:rnd(.55,1.05)})}}}
  for(let i=rockets.length-1;i>=0;i--){const q=rockets[i];q.t+=dt;if(q.t<0)continue;const u=Math.min(q.t/q.d,1),e=1-(1-u)**2,x=q.x0+(q.tx-q.x0)*e+Math.sin(u*14)*4,y=q.y0+(q.ty-q.y0)*e;
   g.globalAlpha=1;g.strokeStyle='#ffe2a8';g.lineWidth=5;g.beginPath();g.moveTo(q.px,q.py);g.lineTo(x,y);g.stroke();
@@ -328,15 +383,17 @@ function fly(now){const dt=Math.min((now-seen)/1000,.04);seen=now;g.clearRect(0,
   if(u===1){rockets.splice(i,1);burst(x,y,q.k)}}
  for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.t+=dt;if(b.t>=b.life){bits[i]=bits[bits.length-1];bits.pop();continue}
   const f=1-b.t/b.life;
-  if(b.glow){const G=g.createRadialGradient(b.x,b.y,0,b.x,b.y,b.glow);G.addColorStop(0,b.c);G.addColorStop(1,'transparent');g.globalAlpha=f*.55;g.fillStyle=G;g.fillRect(b.x-b.glow,b.y-b.glow,b.glow*2,b.glow*2);continue}
+  if(b.glow){const G=g.createRadialGradient(b.x,b.y,0,b.x,b.y,b.glow);G.addColorStop(0,b.c);G.addColorStop(1,'transparent');g.globalAlpha=f*.55*b.dim;g.fillStyle=G;g.fillRect(b.x-b.glow,b.y-b.glow,b.glow*2,b.glow*2);continue}
   if(b.fire){const z=b.w*(.35+(1-f)*1.5);b.vx*=1-1.1*dt;b.vy-=b.up*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;g.globalAlpha=Math.min(1,f*1.6)*.75;g.drawImage(FL[Math.min(3,Math.floor((1-f)*4.2))],b.x-z,b.y-z,z*2,z*2);continue}
   const k=Math.exp(-b.drag*dt);b.vx*=k;b.vy=b.vy*k+b.grav*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
   const a=Math.min(1,f*1.7)*(b.tw?.45+.55*Math.sin(b.t*16+b.x):1),lx=b.x-b.vx*.075,ly=b.y-b.vy*.075;
   g.strokeStyle=b.c;g.globalAlpha=Math.max(0,a*.28);g.lineWidth=b.w*3.6;g.beginPath();g.moveTo(lx,ly);g.lineTo(b.x+.1,b.y);g.stroke();
   g.globalAlpha=Math.max(0,a);g.lineWidth=b.w;g.beginPath();g.moveTo(lx,ly);g.lineTo(b.x+.1,b.y);g.stroke()}
- if(breath||rockets.length||bits.length)requestAnimationFrame(fly);else{busy=false;g.clearRect(0,0,innerWidth,innerHeight)}}
+ if(glyph)spell(dt,now);
+ if(flutter.length)paper(dt);
+ if(gala||glyph||flutter.length||breath||rockets.length||bits.length)requestAnimationFrame(fly);else{busy=false;g.clearRect(0,0,innerWidth,innerHeight)}}
 const pop=(x,y,t,big)=>{const e=document.createElement('b');e.className='pop'+(big?' big':'');e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);
- e.animate([{transform:'scale(.2) rotate(-10deg)',opacity:0},{transform:'scale(1.25) rotate(4deg)',opacity:1,offset:.22},{transform:'scale(1) rotate(-2deg)',opacity:1,offset:.65},{transform:'translateY(-70px) scale(.9)',opacity:0}],{duration:big?1700:950,easing:'ease-out'}).onfinish=()=>e.remove()};
+ e.animate([{transform:'scale(.2) rotate(-10deg)',opacity:0},{transform:'scale(1.25) rotate(4deg)',opacity:1,offset:.22},{transform:'scale(1) rotate(-2deg)',opacity:1,offset:.65},{transform:'translateY(-70px) scale(.9)',opacity:0}],{duration:big?2600:950,easing:'ease-out'}).onfinish=()=>e.remove()};
 $('dragon').onclick=()=>{booms++;const fin=booms%5===0;
  $('dragonT').textContent=fin?'GRAND FINALE! '+booms+' launches':booms===1?'Boom! Again?':booms+' launches. Finale at '+(Math.ceil(booms/5)*5)+'!';
  if(calm.matches)return;
@@ -449,7 +506,7 @@ const HNY={
 };
 const pickLang=()=>{for(const full of navigator.languages?.length?navigator.languages:[navigator.language||'en']){const f=full.toLowerCase(),b=f.split('-')[0];if(b==='zh')return /hant|tw|hk|mo/.test(f)?'zh-Hant':'zh';const k={no:'nb',nn:'nb',fil:'tl',in:'id'}[b]||b;if(HNY[k])return k}return 'en'};
 let wished=mem('wish'),party=0,before=null,backTo=null;
-const salute=n=>{if(calm.matches)return;$('night').classList.add('on');clearTimeout(nightT);nightT=setTimeout(()=>{if($('wish').hidden)$('night').classList.remove('on')},n*300+2200);
+const salute=n=>{if(calm.matches||gala)return;$('night').classList.add('on');clearTimeout(nightT);nightT=setTimeout(()=>{if($('wish').hidden)$('night').classList.remove('on')},n*300+2200);
  for(let i=0;i<n;i++)launch(innerWidth*rnd(.2,.8),innerHeight,innerWidth*rnd(.1,.9),innerHeight*rnd(.08,.32),Math.floor(rnd(0,20)),i*.3);wake()};
 // The arrow at the bottom shows while there is more to read.
 const more=()=>{const w=$('wish');$('wishF').className=w.scrollHeight-w.clientHeight-w.scrollTop<30?'end':''};
@@ -460,7 +517,9 @@ const openWish=y=>{if(!$('wish').hidden)return;
  backTo=document.activeElement;$('wish').hidden=false;$('wish').focus({preventScroll:true});$('wish').scrollTop=0;more();
  salute(12);clearInterval(party);if(!calm.matches)party=setInterval(()=>{if(!document.hidden)salute(3)},4200)};
 const shut=()=>{clearInterval(party);$('wish').hidden=true;$('night').classList.remove('on');if(backTo&&backTo.focus)backTo.focus({preventScroll:true})};
-$('wishX').onclick=()=>{shut();scrollTo({top:0});salute(10);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,'HAPPY '+yearFor(Date.now())+'!',true)};
+$('wishX').onclick=()=>{shut();scrollTo({top:0});bigShow(yearFor(Date.now()))};
+$('skip').onclick=endShow;
+addEventListener('keydown',e=>{if(gala&&e.key==='Escape')endShow()});
 // Fetch the group picture after the page has loaded, so it is ready before midnight.
 addEventListener('load',()=>{$('crew').src='img/group.webp'});
 $('wishB').onclick=()=>openWish(yearFor(Date.now()));
@@ -469,7 +528,7 @@ const midnight=(now,y,z,s)=>{const mine=new Date(y,0,1).getTime();
  const after=now>=mine;$('wishB').hidden=!after;$('wishB').textContent=HNY[pickLang()][0].replace(/(,? ?يا State 2928|[,，、]? ?State 2928[,，、]? ?)/,'').trim();
  if(after&&!document.hidden&&wished!==String(y)){wished=String(y);mem('wish',wished);openWish(y)}
  // The followed place, or the state itself, reaching zero gets its own salute.
- else if(before&&!document.hidden&&before[0]===z&&before[1]>0&&s<=0&&$('wish').hidden){salute(8);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,z===S?'2928 made it!':'Happy New Year!',true)}
+ else if(before&&!gala&&!document.hidden&&before[0]===z&&before[1]>0&&s<=0&&$('wish').hidden){salute(8);if(!calm.matches)pop(innerWidth/2,innerHeight*.4,z===S?'2928 made it!':'Happy New Year!',true)}
  before=[z,s]};
 // The dragon on the chimney breathes fire on every full minute.
 let puffed=null;
